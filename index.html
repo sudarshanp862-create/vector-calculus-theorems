@@ -1,0 +1,1679 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Green, Stokes and Gauss</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans:wght@400;500;600&family=STIX+Two+Text:ital,wght@0,400;0,600;0,700;1,400&display=swap" rel="stylesheet">
+<script>
+window.MathJax={tex:{inlineMath:[['\\(','\\)']],displayMath:[['\\[','\\]']]},svg:{fontCache:'global'},
+options:{skipHtmlTags:['script','noscript','style','textarea','pre','code','canvas','svg','select','button','output']}};
+</script>
+<style>
+/*
+VOICE: a patient, rigorous textbook that you can poke — calm prose, exact symbols, every step shown.
+IDEA: the yellow-spined graduate maths text, opened on a lab bench: proofs on the left, live apparatus on the right.
+PICTURE: a grid of tiny circulating cells whose shared edges cancel, leaving only the boundary loop — the one idea behind all three theorems.
+COLOUR and TYPE: white paper, black ink, textbook yellow as the dominant field; red-orange = positive / counter-clockwise / outward, blue = negative. STIX Two Text + IBM Plex Sans for apparatus labels.
+LAYOUT: yellow title band, sticky section row, then chapters; each lab is a large canvas with its controls and live numbers beside it, stacking on phones.
+*/
+:root{color-scheme:light;
+--bg:#ffffff;--ink:#16181d;--muted:#5b606b;--rule:#e2e4ea;--panel:#f5f6f8;--panel2:#eceef2;
+--sun:#f6c90e;--sunink:#16181d;--pos:#d9480f;--neg:#1c64b4;--fld:#6b7280;--nrm:#6d28d9;--curl:#c2185b;--ok:#0f766e}
+@media (prefers-color-scheme:dark){:root:not([data-theme=light]){color-scheme:dark;
+--bg:#121317;--ink:#eceef2;--muted:#9ba1ad;--rule:#2b2e37;--panel:#1a1c22;--panel2:#23262e;
+--sun:#f6c90e;--sunink:#16181d;--pos:#ff7a45;--neg:#5aa2ff;--fld:#9ca3af;--nrm:#a78bfa;--curl:#f06292;--ok:#2dd4bf}}
+:root[data-theme=dark]{color-scheme:dark;
+--bg:#121317;--ink:#eceef2;--muted:#9ba1ad;--rule:#2b2e37;--panel:#1a1c22;--panel2:#23262e;
+--sun:#f6c90e;--sunink:#16181d;--pos:#ff7a45;--neg:#5aa2ff;--fld:#9ca3af;--nrm:#a78bfa;--curl:#f06292;--ok:#2dd4bf}
+*{box-sizing:border-box;min-width:0}
+html{scroll-padding-top:72px}
+body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.6 "STIX Two Text",Georgia,"Times New Roman",serif;overflow-x:clip}
+h1,h2,h3,h4{font-family:"STIX Two Text",Georgia,serif;line-height:1.1;text-wrap:balance;margin:0}
+h2{font-size:clamp(32px,4.4vw,48px);font-weight:700;margin-bottom:14px}
+h3{font-size:clamp(24px,2.6vw,30px);font-weight:600;margin:0 0 12px}
+h4{font-family:"IBM Plex Sans",system-ui,sans-serif;font-size:14px;font-weight:600;color:var(--muted);margin:22px 0 6px}
+p{margin:0 0 12px;max-width:72ch}
+a{color:inherit}
+.wrap{max-width:1240px;margin:0 auto}
+.band{padding:clamp(28px,4vw,64px) max(5vw,16px)}
+.ui,button,select,input,label,output,.lab-n,.nav{font-family:"IBM Plex Sans",system-ui,sans-serif}
+
+/* hero */
+.hero{background:var(--sun);color:var(--sunink);padding:clamp(28px,4vw,56px) max(5vw,16px) 0}
+.hero h1{font-size:clamp(38px,6vw,72px);font-weight:700;letter-spacing:-.01em;line-height:1.02;max-width:24ch}
+.hero .lede{font-size:clamp(18px,2vw,21px);max-width:62ch;margin:16px 0 22px}
+.hero .eq{font-size:20px;margin:0 0 18px}
+.hero-fig{position:relative;height:clamp(260px,34vw,400px);margin-top:8px;border-top:2px solid var(--sunink)}
+.hero-fig canvas{position:absolute;inset:0;width:100%;height:100%}
+.hero-cap{font-family:"IBM Plex Sans",sans-serif;font-size:14px;padding:10px 0 18px;max-width:80ch}
+
+/* nav */
+.nav{position:sticky;top:0;z-index:5;background:var(--bg);border-bottom:1px solid var(--rule)}
+.nav .scroll{display:flex;gap:4px;overflow-x:auto;padding:8px max(5vw,16px);max-width:1240px;margin:0 auto}
+.nav a{flex:none;text-decoration:none;font-size:15px;padding:8px 12px;border-radius:6px;color:var(--ink)}
+.nav a:hover,.nav a:focus-visible{background:var(--panel2)}
+@media(max-width:900px){.nav{position:static}}
+
+/* chapters */
+.chap{border-top:1px solid var(--rule)}
+.chap-head{background:var(--sun);color:var(--sunink)}
+.chap-head .num{font-family:"IBM Plex Sans",sans-serif;font-size:15px;font-weight:600;margin-bottom:6px}
+.chap-head p{font-size:18px}
+.concept{padding:36px 0 28px;border-bottom:1px solid var(--rule)}
+.concept:last-child{border-bottom:0}
+.grid2{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:28px 40px}
+@media(max-width:900px){.grid2{grid-template-columns:minmax(0,1fr)}}
+.box{background:var(--panel);border-radius:10px;padding:16px 18px;margin:12px 0}
+.box h4{margin-top:0}
+.sym{display:grid;grid-template-columns:auto minmax(0,1fr);gap:4px 14px;margin:6px 0 0}
+.sym dt{font-weight:600;white-space:nowrap}
+.sym dd{margin:0}
+.thm{border:2px solid var(--ink);border-radius:10px;padding:16px 20px;margin:16px 0;background:var(--bg)}
+.thm b.ui{display:block;font-size:14px;margin-bottom:4px}
+.step{counter-increment:st;position:relative;padding-left:44px;margin:14px 0}
+.step::before{content:counter(st);position:absolute;left:0;top:0;width:30px;height:30px;border-radius:50%;background:var(--sun);color:var(--sunink);font:600 14px/30px "IBM Plex Sans",sans-serif;text-align:center}
+.proof{counter-reset:st}
+.qed{text-align:right;font-size:20px}
+.ex{border-left:4px solid var(--sun);padding:4px 0 4px 18px;margin:20px 0}
+.note{font-family:"IBM Plex Sans",sans-serif;font-size:14px;color:var(--muted)}
+mjx-container[display="true"]{overflow-x:auto;overflow-y:hidden;max-width:100%;padding:2px 0}
+p,dd,li,td{overflow-wrap:break-word}
+@media(max-width:600px){mjx-container:not([display="true"]){display:inline-block;max-width:100%;overflow-x:auto;overflow-y:hidden;vertical-align:middle}.sym{grid-template-columns:minmax(0,1fr)}.sym dt{white-space:normal;margin-top:6px}.box{padding:14px}.thm{padding:14px}.step{padding-left:38px}}
+.mono{font-family:ui-monospace,Menlo,Consolas,monospace;font-size:14px}
+
+/* labs */
+.lab{display:grid;grid-template-columns:minmax(0,1.6fr) minmax(0,1fr);gap:0;background:var(--panel);border-radius:12px;overflow:hidden;margin:18px 0}
+.lab.small{grid-template-columns:minmax(0,1.3fr) minmax(0,1fr)}
+.lab .fig{position:relative;min-height:380px;background:var(--bg);border-right:1px solid var(--rule)}
+.lab.tall .fig{min-height:520px}
+[hidden]{display:none!important}
+.fig.split{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);grid-template-rows:minmax(0,1fr)}
+.fig .pane{position:relative}.fig .pane+.pane{border-left:1px solid var(--rule)}
+.fig .pane>canvas{position:absolute;inset:0;width:100%;height:100%;display:block}
+.ctl label>span{display:block}
+.fig>canvas,.fig>svg{position:absolute;inset:0;width:100%;height:100%;display:block}
+.fig .hint{position:absolute;left:10px;bottom:8px;font:13px "IBM Plex Sans",sans-serif;color:var(--muted);pointer-events:none}
+.ctl{padding:16px 18px;display:flex;flex-direction:column;gap:12px;font-size:15px}
+.ctl .t{font-family:"IBM Plex Sans",sans-serif;font-weight:600;font-size:16px}
+.row{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+.ctl label{display:flex;flex-direction:column;gap:4px;font-size:14px;color:var(--muted)}
+.ctl label.chk{flex-direction:row;align-items:center;gap:8px;color:var(--ink);min-height:32px}
+select,input[type=text]{font-size:16px;padding:8px 10px;border:1px solid var(--rule);border-radius:8px;background:var(--bg);color:var(--ink);min-height:40px;width:100%}
+input[type=range]{width:100%;accent-color:var(--pos);min-height:32px}
+input[type=checkbox]{width:20px;height:20px;accent-color:var(--pos)}
+button{font-size:15px;min-height:40px;padding:8px 14px;border:1px solid var(--ink);border-radius:8px;background:var(--bg);color:var(--ink);cursor:pointer}
+button.on,button:active{background:var(--sun);color:var(--sunink);border-color:var(--sunink)}
+:focus-visible{outline:3px solid var(--pos);outline-offset:2px}
+.nums{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:4px 12px;font-family:"IBM Plex Sans",sans-serif;font-size:15px;background:var(--bg);border-radius:8px;padding:10px 12px}
+.nums b{font-weight:600;text-align:right;white-space:nowrap;font-variant-numeric:tabular-nums}
+.big{font-size:22px}
+.msg{font-family:"IBM Plex Sans",sans-serif;font-size:14px;line-height:1.45;padding:10px 12px;border-radius:8px;background:var(--panel2)}
+.err{color:var(--pos);font-size:13px;min-height:1em}
+.key{display:flex;flex-wrap:wrap;gap:6px 14px;font:13px "IBM Plex Sans",sans-serif;color:var(--muted)}
+.key i{display:inline-block;width:14px;height:4px;border-radius:2px;vertical-align:middle;margin-right:6px}
+@media(max-width:820px){.fig.split{grid-template-columns:minmax(0,1fr);grid-template-rows:minmax(0,1fr) minmax(0,1fr);min-height:620px!important}.fig .pane+.pane{border-left:0;border-top:1px solid var(--rule)}.lab,.lab.small{grid-template-columns:minmax(0,1fr)}.lab .fig{border-right:0;border-bottom:1px solid var(--rule);min-height:340px}.lab.tall .fig{min-height:420px}}
+
+table{border-collapse:collapse;width:100%;font-size:16px}
+th,td{text-align:left;padding:10px 12px;border-bottom:1px solid var(--rule);vertical-align:top}
+th{font-family:"IBM Plex Sans",sans-serif;font-size:14px;color:var(--muted);font-weight:600}
+.scroll{overflow-x:auto}
+.svgfig{width:100%;height:auto;display:block}
+.svgfig text{font:14px "IBM Plex Sans",sans-serif;fill:var(--ink)}
+footer{border-top:1px solid var(--rule)}
+@media(max-width:600px){body{font-size:16px}table{font-size:14px}.stack thead{display:none}.stack tr{display:grid;padding-block:10px}.stack td{display:flow-root;border:0;padding:3px 0;padding-inline-start:8em;text-align:start}.stack td::before{content:attr(data-l);float:inline-start;width:7.5em;margin-inline-start:-8em;white-space:normal;font:600 13px "IBM Plex Sans",sans-serif;color:var(--muted)}.stack td:empty{display:none}}
+@media (prefers-reduced-motion:reduce){*{scroll-behavior:auto}}
+</style>
+<script>new MutationObserver(()=>{for(const c of document.querySelectorAll('.stack td:not([data-l])')){let i=0,p=c;while(p=p.previousElementSibling)i+=p.colSpan;c.dataset.l=c.closest('table').rows[0].cells[i]?.textContent||''}}).observe(document,{childList:true,subtree:true})</script>
+</head>
+<body>
+<header class="hero">
+ <div class="wrap">
+  <h1>Green, Stokes and Gauss — seen, proved and played with</h1>
+  <p class="lede">Three theorems, one idea: add up a <em>derivative</em> over a region and you get the original quantity added up around the region's <em>edge</em>. Below you'll build every tool the idea needs, watch it happen in live models, and then prove it line by line.</p>
+  <p class="eq">\(\displaystyle \int_{\Omega} (\text{derivative of } \omega) \;=\; \oint_{\partial\Omega} \omega\)</p>
+  <div class="hero-fig"><canvas id="hero" aria-label="Animated grid of small counter-clockwise loops whose shared edges cancel, leaving the boundary loop"></canvas></div>
+  <p class="hero-cap">Each small cell circulates counter-clockwise. Where two cells meet, their arrows point opposite ways and cancel. All that survives is the loop around the outside. That single picture is the proof strategy for Green's and Stokes' theorems; replace squares by little boxes and loops by outward flux, and you have the Divergence Theorem.</p>
+ </div>
+</header>
+
+<nav class="nav" aria-label="Sections"><div class="scroll">
+ <a href="#foundations">1 · Foundations</a>
+ <a href="#green">2 · Green's Theorem</a>
+ <a href="#stokes">3 · Stokes' Theorem</a>
+ <a href="#gauss">4 · Divergence Theorem</a>
+ <a href="#unity">5 · One theorem</a>
+</div></nav>
+
+<!-- ======================= FOUNDATIONS ======================= -->
+<section class="chap" id="foundations">
+ <div class="chap-head band"><div class="wrap">
+  <div class="num">Chapter 1</div>
+  <h2>Foundations</h2>
+  <p>Eleven ideas, each in the same six steps: intuition → formal definition → every symbol explained → a worked numerical example → a picture you can play with → what it means geometrically. Nothing later is used before it is built here.</p>
+ </div></div>
+ <div class="band"><div class="wrap">
+
+ <!-- 1.1 -->
+ <article class="concept" id="f-fields">
+  <h3>1.1 Scalar fields and vector fields</h3>
+  <div class="grid2">
+   <div>
+    <h4>Intuition</h4>
+    <p>A weather map of <em>temperature</em> attaches one number to every place: that is a scalar field. A weather map of <em>wind</em> attaches an arrow — a speed and a direction — to every place: that is a vector field.</p>
+    <h4>Definition</h4>
+    <p>A <b>scalar field</b> on a domain \(D\subseteq\mathbb R^n\) is a function \(f:D\to\mathbb R\). A <b>vector field</b> is a function \(\mathbf F:D\to\mathbb R^n\). In the plane and in space we write</p>
+    \[\mathbf F(x,y)=P(x,y)\,\mathbf i+Q(x,y)\,\mathbf j,\qquad \mathbf F(x,y,z)=P\,\mathbf i+Q\,\mathbf j+R\,\mathbf k .\]
+    <div class="box"><h4>Symbols</h4><dl class="sym">
+     <dt>\(D\)</dt><dd>the set of points where the field is defined (its domain).</dd>
+     <dt>\(\mathbb R^n\)</dt><dd>\(n\)-dimensional space; \(n=2\) is the plane, \(n=3\) is space.</dd>
+     <dt>\(f(x,y)\)</dt><dd>the single number assigned to the point \((x,y)\).</dd>
+     <dt>\(P,Q,R\)</dt><dd>the component functions: the \(x\)-, \(y\)- and \(z\)-parts of the arrow at each point. Each is itself a scalar field.</dd>
+     <dt>\(\mathbf i,\mathbf j,\mathbf k\)</dt><dd>unit vectors along the \(x\)-, \(y\)- and \(z\)-axes, so \(P\mathbf i+Q\mathbf j=(P,Q)\).</dd>
+    </dl></div>
+   </div>
+   <div>
+    <h4>Worked example</h4>
+    <p>Scalar: \(f(x,y)=x^2+y^2\). At \((1,2)\): \(f=1+4=5\). The set where \(f=5\) is the circle of radius \(\sqrt5\) — a <em>level curve</em>.</p>
+    <p>Vector: \(\mathbf F(x,y)=(-y,\,x)\). At \((1,2)\): \(\mathbf F=(-2,\,1)\), length \(\sqrt{4+1}=\sqrt5\). At \((2,0)\): \(\mathbf F=(0,2)\). Notice \(\mathbf F\cdot(x,y)=-yx+xy=0\): each arrow is perpendicular to the position vector, so the arrows wrap around the origin in circles, and their length \(\sqrt{x^2+y^2}\) grows with distance.</p>
+    <h4>Geometric meaning</h4>
+    <p>A scalar field is a landscape (height) or a heat map; its level curves are the contour lines of the landscape. A vector field is a flow; a particle dropped in moves along the arrows, tracing a <em>streamline</em>. Every theorem in this page measures some way a flow interacts with a curve or surface.</p>
+   </div>
+  </div>
+  <div class="lab">
+   <div class="fig split">
+    <div class="pane"><canvas id="w1a" aria-label="Heat map of the scalar field with contour lines"></canvas></div>
+    <div class="pane"><canvas id="w1b" aria-label="Vector field arrows with moving particles"></canvas></div>
+   </div>
+   <div class="ctl">
+    <div class="t">Field explorer</div>
+    <label>Scalar field \(f(x,y)\)<select id="w1f">
+     <option value="x^2+y^2">x² + y²  (bowl)</option>
+     <option value="sin(x)*cos(y)">sin x · cos y  (egg box)</option>
+     <option value="x*exp(-(x^2+y^2)/2)">x·e^(−(x²+y²)/2)  (hill + pit)</option>
+     <option value="x*y">x·y  (saddle)</option>
+    </select></label>
+    <label>Vector field \(\mathbf F(x,y)\)<select id="w1v">
+     <option value="-y|x">(−y, x)  rotation</option>
+     <option value="x|y">(x, y)  source</option>
+     <option value="y|0.3*x">(y, 0.3x)  shear-ish</option>
+     <option value="1|sin(x)">(1, sin x)  wavy wind</option>
+     <option value="-x|-y">(−x, −y)  sink</option>
+    </select></label>
+    <div class="nums" id="w1o"><span>Move the pointer over either panel</span><b></b></div>
+    <p class="note">Left: colour = value of \(f\) (blue low, red high), thin lines = level curves. Right: arrows = \(\mathbf F\), dots = particles carried by the flow.</p>
+   </div>
+  </div>
+ </article>
+
+ <!-- 1.2 -->
+ <article class="concept" id="f-param">
+  <h3>1.2 Vector functions and parametrisation</h3>
+  <div class="grid2">
+   <div>
+    <h4>Intuition</h4>
+    <p>Describe a curve by <em>driving along it</em>: at time \(t\) you are at position \(\mathbf r(t)\). Describe a surface by taking a flat rubber sheet with coordinates \((u,v)\) and bending it into space: the point \((u,v)\) lands at \(\mathbf r(u,v)\).</p>
+    <h4>Definition</h4>
+    <p>A <b>vector function</b> (parametrised curve) is \(\mathbf r:[a,b]\to\mathbb R^3,\ \mathbf r(t)=(x(t),y(t),z(t))\). Its derivative is taken component by component:</p>
+    \[\mathbf r'(t)=\lim_{h\to0}\frac{\mathbf r(t+h)-\mathbf r(t)}{h}=\big(x'(t),\,y'(t),\,z'(t)\big).\]
+    <p>A <b>parametrised surface</b> is \(\mathbf r:D\to\mathbb R^3,\ \mathbf r(u,v)=(x(u,v),y(u,v),z(u,v))\) with \(D\) a region of the \(uv\)-plane.</p>
+    <div class="box"><h4>Symbols</h4><dl class="sym">
+     <dt>\(t\)</dt><dd>the parameter ("time"); \([a,b]\) is its range.</dd>
+     <dt>\(\mathbf r(t)\)</dt><dd>position vector: the arrow from the origin to the point of the curve at time \(t\).</dd>
+     <dt>\(\mathbf r'(t)\)</dt><dd>velocity: tangent to the curve, length = speed \(|\mathbf r'(t)|\).</dd>
+     <dt>\(u,v\)</dt><dd>the two parameters of a surface; \(D\) is the flat sheet before bending.</dd>
+    </dl></div>
+   </div>
+   <div>
+    <h4>Worked example</h4>
+    <p>Unit circle: \(\mathbf r(t)=(\cos t,\sin t),\ 0\le t\le2\pi\). Then \(\mathbf r'(t)=(-\sin t,\cos t)\) and speed \(\sqrt{\sin^2t+\cos^2t}=1\). At \(t=\pi/4\): position \((0.7071,\,0.7071)\), velocity \((-0.7071,\,0.7071)\) — perpendicular to the radius, as a tangent to a circle must be.</p>
+    <p>\(\mathbf s(t)=(\cos2t,\sin2t),\ 0\le t\le\pi\) traces the <em>same</em> circle at speed 2. A curve has many parametrisations; the integrals we define will not depend on which one we choose (only on the direction of travel).</p>
+    <p>Sphere of radius 1: \(\mathbf r(\varphi,\theta)=(\sin\varphi\cos\theta,\ \sin\varphi\sin\theta,\ \cos\varphi)\), \(0\le\varphi\le\pi,\ 0\le\theta\le2\pi\). At \(\varphi=\pi/2,\theta=0\) we land on \((1,0,0)\), the equator.</p>
+    <h4>Geometric meaning</h4>
+    <p>A parametrisation is a coordinate system painted onto a curved object. It turns "integrate over this bent curve or surface" into "integrate over an interval or a rectangle", where ordinary calculus works.</p>
+   </div>
+  </div>
+  <div class="lab small">
+   <div class="fig"><canvas id="w2" aria-label="Parametrised curve with position, velocity, unit tangent and normal vectors"></canvas></div>
+   <div class="ctl">
+    <div class="t">Drive along a curve</div>
+    <label>Curve<select id="w2c">
+     <option value="circle">Circle (cos t, sin t)</option>
+     <option value="ellipse">Ellipse (1.6 cos t, sin t)</option>
+     <option value="cardioid">Cardioid r = 0.8(1+cos t)</option>
+     <option value="liss">Lissajous (1.4 sin 2t, sin 3t)</option>
+     <option value="flower">Flower r = 1.1 + 0.3 cos 5t</option>
+    </select></label>
+    <label><span>Parameter t = <output id="w2tv">0.79</output></span><input type="range" id="w2t" min="0" max="6.2832" step="0.001" value="0.785"></label>
+    <div class="row"><label class="chk"><input type="checkbox" id="w2p" checked>position r(t)</label><label class="chk"><input type="checkbox" id="w2v" checked>velocity r′(t)</label><label class="chk"><input type="checkbox" id="w2n">unit T and normal n</label><button id="w2play">Play</button></div>
+    <div class="nums" id="w2o"></div>
+    <div class="key"><span><i style="background:var(--ink)"></i>position</span><span><i style="background:var(--pos)"></i>velocity / T</span><span><i style="background:var(--nrm)"></i>outward normal n</span></div>
+   </div>
+  </div>
+ </article>
+
+ <!-- 1.3 -->
+ <article class="concept" id="f-partial">
+  <h3>1.3 Partial derivatives</h3>
+  <div class="grid2">
+   <div>
+    <h4>Intuition</h4>
+    <p>You stand on a hillside. Walk due east and the ground rises at one rate; walk due north and it rises at another. Each of those slopes is a partial derivative: change one coordinate, freeze the others.</p>
+    <h4>Definition</h4>
+    \[\frac{\partial f}{\partial x}(a,b)=\lim_{h\to0}\frac{f(a+h,b)-f(a,b)}{h},\qquad \frac{\partial f}{\partial y}(a,b)=\lim_{h\to0}\frac{f(a,b+h)-f(a,b)}{h}.\]
+    <p>Second partials such as \(f_{xy}=\partial_y(\partial_x f)\) are defined the same way. <b>Clairaut–Schwarz theorem:</b> if \(f_{xy}\) and \(f_{yx}\) are continuous, they are equal. This symmetry is exactly what makes the Stokes proof (Chapter 3) and the identities \(\nabla\times\nabla f=\mathbf 0\), \(\nabla\cdot(\nabla\times\mathbf F)=0\) work.</p>
+    <div class="box"><h4>Symbols</h4><dl class="sym">
+     <dt>\(\partial\)</dt><dd>"partial": differentiate in one variable while the others are held constant.</dd>
+     <dt>\(f_x\)</dt><dd>shorthand for \(\partial f/\partial x\).</dd>
+     <dt>\(h\)</dt><dd>a small step that shrinks to 0.</dd>
+     <dt>\((a,b)\)</dt><dd>the point where the slope is measured.</dd>
+    </dl></div>
+   </div>
+   <div>
+    <h4>Worked example</h4>
+    <p>\(f(x,y)=x^2y+\sin y\). Holding \(y\) fixed: \(f_x=2xy\). Holding \(x\) fixed: \(f_y=x^2+\cos y\). At \((1,0)\): \(f_x=0\), \(f_y=1+1=2\).</p>
+    <p>Numerical check with \(h=0.001\): \(\dfrac{f(1,0.001)-f(1,0)}{0.001}=\dfrac{0.001+\sin0.001}{0.001}\approx\dfrac{0.001+0.0009999998}{0.001}=1.9999998\approx2.\) ✓</p>
+    <p>Mixed: \(f_{xy}=\partial_y(2xy)=2x\) and \(f_{yx}=\partial_x(x^2+\cos y)=2x\). Equal, as Clairaut promises.</p>
+    <h4>Geometric meaning</h4>
+    <p>Slice the graph \(z=f(x,y)\) with the vertical plane \(y=b\). You get an ordinary curve \(x\mapsto f(x,b)\); \(f_x(a,b)\) is the slope of its tangent line at \(x=a\). Likewise \(f_y\) is the slope of the slice \(x=a\). The explorer below draws both slices with their tangent lines.</p>
+   </div>
+  </div>
+  <div class="lab">
+   <div class="fig split">
+    <div class="pane"><canvas id="w3a" aria-label="Heat map with draggable point and gradient arrow"></canvas></div>
+    <div class="pane"><canvas id="w3b" aria-label="The two slice curves with tangent lines"></canvas></div>
+   </div>
+   <div class="ctl">
+    <div class="t">Slice explorer</div>
+    <label>Function<select id="w3f">
+     <option value="x^2*y+sin(y)">x²y + sin y  (the example)</option>
+     <option value="x^2+y^2">x² + y²</option>
+     <option value="sin(x)*cos(y)">sin x · cos y</option>
+     <option value="x*exp(-(x^2+y^2)/2)">x·e^(−(x²+y²)/2)</option>
+     <option value="x*y">x·y</option>
+    </select></label>
+    <p class="note" style="margin:0">Drag the point on the heat map.</p>
+    <div class="nums" id="w3o"></div>
+    <div class="key"><span><i style="background:var(--pos)"></i>slice y = b, slope fₓ</span><span><i style="background:var(--neg)"></i>slice x = a, slope f_y</span><span><i style="background:var(--ink)"></i>gradient ∇f</span></div>
+   </div>
+  </div>
+ </article>
+
+ <!-- 1.4 -->
+ <article class="concept" id="f-ops">
+  <h3>1.4 Gradient, divergence and curl</h3>
+  <p>These are the three ways to differentiate a field. All three are built from the operator "del", \(\nabla=\big(\tfrac{\partial}{\partial x},\tfrac{\partial}{\partial y},\tfrac{\partial}{\partial z}\big)\), used like a vector.</p>
+  <div class="grid2">
+   <div>
+    <h4>Gradient — intuition and definition</h4>
+    <p>For a scalar field (a landscape), the gradient is the arrow pointing straight uphill, as long as the steepest slope.</p>
+    \[\nabla f=\Big(\frac{\partial f}{\partial x},\frac{\partial f}{\partial y},\frac{\partial f}{\partial z}\Big).\]
+    <p>The slope in any unit direction \(\mathbf u\) is the directional derivative \(D_{\mathbf u}f=\nabla f\cdot\mathbf u=|\nabla f|\cos\alpha\), largest when \(\mathbf u\) points along \(\nabla f\) (\(\alpha=0\)) and zero when \(\mathbf u\) is along a level curve. Hence <b>\(\nabla f\) is perpendicular to level curves/surfaces.</b></p>
+    <h4>Divergence — intuition and definition</h4>
+    <p>For a flow, divergence measures how much fluid is being <em>created</em> at a point: net outflow per unit volume. Positive = source, negative = sink.</p>
+    \[\nabla\cdot\mathbf F=\frac{\partial P}{\partial x}+\frac{\partial Q}{\partial y}+\frac{\partial R}{\partial z}.\]
+    <h4>Curl — intuition and definition</h4>
+    <p>Curl measures how much the flow <em>spins</em> at a point. Drop a tiny paddle wheel in: its axis wants to align with \(\nabla\times\mathbf F\), and it spins with angular speed \(\tfrac12|\nabla\times\mathbf F|\).</p>
+    \[\nabla\times\mathbf F=\begin{vmatrix}\mathbf i&\mathbf j&\mathbf k\\ \partial_x&\partial_y&\partial_z\\ P&Q&R\end{vmatrix}=\Big(\frac{\partial R}{\partial y}-\frac{\partial Q}{\partial z},\ \frac{\partial P}{\partial z}-\frac{\partial R}{\partial x},\ \frac{\partial Q}{\partial x}-\frac{\partial P}{\partial y}\Big).\]
+    <p>In the plane (\(R=0\), no \(z\)-dependence) only the last component survives: the <b>scalar curl</b> \(\;\dfrac{\partial Q}{\partial x}-\dfrac{\partial P}{\partial y}\). This is the integrand of Green's Theorem.</p>
+    <div class="box"><h4>Symbols</h4><dl class="sym">
+     <dt>\(\nabla f\)</dt><dd>gradient: a vector built from a scalar field.</dd>
+     <dt>\(\nabla\cdot\mathbf F\)</dt><dd>divergence: a scalar built from a vector field ("dot" = sum of matching partials).</dd>
+     <dt>\(\nabla\times\mathbf F\)</dt><dd>curl: a vector built from a vector field ("cross" = determinant pattern).</dd>
+     <dt>\(\partial_x\)</dt><dd>shorthand for \(\partial/\partial x\).</dd>
+    </dl></div>
+   </div>
+   <div>
+    <h4>Why "net outflow" and "spin" — a derivation</h4>
+    <p>Take a tiny square with corner \((x,y)\) and side \(h\), and a planar field \(\mathbf F=(P,Q)\).</p>
+    <p><b>Circulation</b> around it counter-clockwise (sum of tangential component × length on each side):</p>
+    \[\underbrace{P(x,y)h}_{\text{bottom, }\to}+\underbrace{Q(x+h,y)h}_{\text{right, }\uparrow}-\underbrace{P(x,y+h)h}_{\text{top, }\leftarrow}-\underbrace{Q(x,y)h}_{\text{left, }\downarrow}.\]
+    <p>Group: \(h\,[Q(x+h,y)-Q(x,y)]-h\,[P(x,y+h)-P(x,y)]\approx h\cdot Q_x h-h\cdot P_y h=h^2\,(Q_x-P_y).\) So</p>
+    \[\text{scalar curl}=Q_x-P_y=\lim_{h\to0}\frac{\text{circulation around square}}{\text{area }h^2}.\]
+    <p><b>Flux out</b> of the square (normal component × length; outward normals are \(-\mathbf j,\mathbf i,\mathbf j,-\mathbf i\)):</p>
+    \[-Q(x,y)h+P(x+h,y)h+Q(x,y+h)h-P(x,y)h\approx h^2(P_x+Q_y),\]
+    \[\text{divergence}=P_x+Q_y=\lim_{h\to0}\frac{\text{outward flux}}{\text{area}}.\]
+    <p>These two limits are the "local" versions of Green's and the Divergence Theorem. The theorems just add the little squares up.</p>
+    <h4>Worked examples</h4>
+    <p>\(f=x^2+y^2\): \(\nabla f=(2x,2y)\); at \((1,2)\), \(\nabla f=(2,4)\), pointing away from the origin, perpendicular to the circular level curve.</p>
+    <p>\(\mathbf F=(-y,x,0)\): \(\nabla\cdot\mathbf F=0+0+0=0\); \(\nabla\times\mathbf F=(0-0,\ 0-0,\ 1-(-1))=(0,0,2)\). Pure rotation, no source.</p>
+    <p>\(\mathbf F=(x,y,z)\): \(\nabla\cdot\mathbf F=3\), \(\nabla\times\mathbf F=\mathbf 0\). Pure source, no spin.</p>
+    <p>\(\mathbf F=(xy,\,yz,\,zx)\): \(\nabla\cdot\mathbf F=y+z+x\); \(\nabla\times\mathbf F=(\partial_y(zx)-\partial_z(yz),\ \partial_z(xy)-\partial_x(zx),\ \partial_x(yz)-\partial_y(xy))=(-y,-z,-x)\). At \((1,2,3)\): divergence 6, curl \((-2,-3,-1)\).</p>
+    <h4>Two identities you will need</h4>
+    <p>\(\nabla\times(\nabla f)=(f_{zy}-f_{yz},\,f_{xz}-f_{zx},\,f_{yx}-f_{xy})=\mathbf 0\) and \(\nabla\cdot(\nabla\times\mathbf F)=(R_{yx}-Q_{zx})+(P_{zy}-R_{xy})+(Q_{xz}-P_{yz})=0\), both by Clairaut. Gradient fields never spin; curl fields have no sources.</p>
+   </div>
+  </div>
+  <h4>Geometric meaning</h4>
+  <p>Gradient: steepest ascent. Divergence: spreading out (source) or bunching in (sink). Curl: local rotation, with its own axis and speed. Below, drag the probe: the circle's colour shows the net flux out of it, the paddle wheel spins at the local rate \(\tfrac12(Q_x-P_y)\), and the numbers compare "flux ÷ area" and "circulation ÷ area" with the formulas.</p>
+  <div class="lab">
+   <div class="fig"><canvas id="w4" aria-label="Vector field with a draggable probe circle and paddle wheel"></canvas><div class="hint">Drag the probe</div></div>
+   <div class="ctl">
+    <div class="t">Divergence and curl probe</div>
+    <label>Field (P, Q)<select id="w4f">
+     <option value="-y|x">(−y, x)  rotation: curl 2, div 0</option>
+     <option value="x|y">(x, y)  source: div 2, curl 0</option>
+     <option value="y|0">(y, 0)  shear: curl −1</option>
+     <option value="x^2|0">(x², 0)  speeding up: div 2x</option>
+     <option value="-y^3|x^3">(−y³, x³)  spin grows outward</option>
+     <option value="sin(y)|sin(x)">(sin y, sin x)  cells</option>
+    </select></label>
+    <label><span>Probe radius = <output id="w4rv">0.40</output></span><input type="range" id="w4r" min="0.05" max="1" step="0.01" value="0.4"></label>
+    <div class="nums" id="w4o"></div>
+    <p class="note">Shrink the radius: the ratios approach the formulas. That limit <em>is</em> the definition of divergence and curl as densities.</p>
+   </div>
+  </div>
+ </article>
+
+ <!-- 1.5 -->
+ <article class="concept" id="f-line">
+  <h3>1.5 Line integrals</h3>
+  <div class="grid2">
+   <div>
+    <h4>Intuition</h4>
+    <p>Push a cart along a path through a wind field. Only the part of the wind <em>along</em> your direction of motion helps or hinders you. Add up "along-component × distance" over the whole path: that total is the work, the line integral.</p>
+    <h4>Definition</h4>
+    <p>Let \(C\) be a curve parametrised by \(\mathbf r(t),\ a\le t\le b\). Chop \([a,b]\) into small steps \(\Delta t\). Over one step the displacement is \(\Delta\mathbf r\approx\mathbf r'(t_k)\Delta t\), and the work is \(\mathbf F\cdot\Delta\mathbf r\). Summing and letting \(\Delta t\to0\):</p>
+    \[\int_C\mathbf F\cdot d\mathbf r=\int_a^b\mathbf F(\mathbf r(t))\cdot\mathbf r'(t)\,dt=\int_C P\,dx+Q\,dy+R\,dz .\]
+    <p>The last form uses \(dx=x'(t)\,dt\), etc. There is also a scalar version \(\int_C f\,ds=\int_a^b f(\mathbf r(t))\,|\mathbf r'(t)|\,dt\) (e.g. mass of a wire), where \(ds=|\mathbf r'|dt\) is arc length. Since \(\mathbf r'\,dt=\mathbf T\,ds\), the vector integral is \(\int_C(\mathbf F\cdot\mathbf T)\,ds\). When \(C\) is closed we write \(\oint_C\) and call it <b>circulation</b>.</p>
+    <div class="box"><h4>Symbols</h4><dl class="sym">
+     <dt>\(C\)</dt><dd>the oriented path.</dd>
+     <dt>\(d\mathbf r\)</dt><dd>infinitesimal displacement \(\mathbf r'(t)\,dt=(dx,dy,dz)\).</dd>
+     <dt>\(\mathbf F\cdot d\mathbf r\)</dt><dd>work on that tiny step = tangential component × length.</dd>
+     <dt>\(ds\), \(\mathbf T\)</dt><dd>arc-length element and unit tangent.</dd>
+     <dt>\(\oint\)</dt><dd>integral round a closed curve.</dd>
+    </dl></div>
+    <p><b>Facts.</b> (i) The value does not depend on the parametrisation, provided the direction is kept (substitution rule). (ii) Reversing direction flips the sign: \(\int_{-C}=-\int_C\). (iii) <b>Gradient theorem</b>: if \(\mathbf F=\nabla f\) then \(\int_C\mathbf F\cdot d\mathbf r=f(\mathbf r(b))-f(\mathbf r(a))\), because \(\frac{d}{dt}f(\mathbf r(t))=\nabla f\cdot\mathbf r'(t)\) and the ordinary FTC applies.</p>
+   </div>
+   <div>
+    <h4>Worked examples</h4>
+    <p><b>(a)</b> \(\mathbf F=(-y,x)\), \(C\) = unit circle anticlockwise, \(\mathbf r=(\cos t,\sin t)\). Then \(\mathbf F(\mathbf r)=(-\sin t,\cos t)\), \(\mathbf r'=(-\sin t,\cos t)\), dot product \(\sin^2t+\cos^2t=1\). So \(\oint_C\mathbf F\cdot d\mathbf r=\int_0^{2\pi}1\,dt=2\pi\approx6.2832\).</p>
+    <p><b>(b) Path independence.</b> \(\mathbf F=(y,x)=\nabla(xy)\), from \((0,0)\) to \((1,1)\).<br>
+    Along \(y=x\): \(\mathbf r=(t,t)\), \(\mathbf F\cdot\mathbf r'=(t,t)\cdot(1,1)=2t\), integral \(\int_0^1 2t\,dt=1\).<br>
+    Along \(y=x^2\): \(\mathbf r=(t,t^2)\), \(\mathbf r'=(1,2t)\), \(\mathbf F\cdot\mathbf r'=t^2+2t^2=3t^2\), integral \(1\).<br>
+    Both equal \(f(1,1)-f(0,0)=1\), as the gradient theorem says.</p>
+    <p><b>(c) Path dependence.</b> \(\mathbf F=(-y,x)\) on the same two paths: along \(y=x\), \((-t,t)\cdot(1,1)=0\Rightarrow0\). Along \(y=x^2\), \((-t^2,t)\cdot(1,2t)=t^2\Rightarrow\frac13\). Different! The difference \(\tfrac13\) is the circulation round the loop formed by the two paths — and Green's Theorem will say it equals \(\iint 2\,dA=2\times\)(area between curves \(=\tfrac16\)) \(=\tfrac13\). ✓</p>
+    <h4>Geometric meaning</h4>
+    <p>The line integral adds up how much the field <em>agrees</em> with the direction of travel. Below, the path is coloured red where \(\mathbf F\cdot\mathbf T&gt;0\) (field helps) and blue where it is negative (field opposes); the running total is the integral so far.</p>
+   </div>
+  </div>
+  <div class="lab">
+   <div class="fig"><canvas id="w5" aria-label="Path in a vector field coloured by tangential component with running integral"></canvas></div>
+   <div class="ctl">
+    <div class="t">Work along a path</div>
+    <label>Field<select id="w5f">
+     <option value="y|x">(y, x) = ∇(xy)  gradient field</option>
+     <option value="-y|x">(−y, x)  rotation</option>
+     <option value="1|0">(1, 0)  steady wind</option>
+     <option value="x-y|x+y">(x − y, x + y)  spiral</option>
+    </select></label>
+    <label>Path<select id="w5p">
+     <option value="line">Straight line y = x</option>
+     <option value="para">Parabola y = x²</option>
+     <option value="arc">Bulging arc</option>
+     <option value="loop">Closed loop: up y = x², back down y = x</option>
+    </select></label>
+    <label><span>Progress along path = <output id="w5sv">100%</output></span><input type="range" id="w5s" min="0" max="1" step="0.001" value="1"></label>
+    <div class="nums" id="w5o"></div>
+    <div class="key"><span><i style="background:var(--pos)"></i>F·T &gt; 0</span><span><i style="background:var(--neg)"></i>F·T &lt; 0</span></div>
+   </div>
+  </div>
+ </article>
+
+ <!-- 1.6 -->
+ <article class="concept" id="f-surf">
+  <h3>1.6 Surface integrals</h3>
+  <div class="grid2">
+   <div>
+    <h4>Intuition</h4>
+    <p>A thin curved shell has density \(f\) (kg per m²) varying from point to point. Its total mass is "density × little area", summed over the shell. The only hard part is measuring the little areas on a curved surface — the parametrisation does it.</p>
+    <h4>Definition and derivation</h4>
+    <p>Let \(\mathbf r(u,v)\), \((u,v)\in D\), parametrise \(S\). A small rectangle \([u,u+\Delta u]\times[v,v+\Delta v]\) in \(D\) is mapped to a small curved patch. Its edges are approximately the vectors</p>
+    \[\mathbf r(u+\Delta u,v)-\mathbf r(u,v)\approx\mathbf r_u\,\Delta u,\qquad \mathbf r(u,v+\Delta v)-\mathbf r(u,v)\approx\mathbf r_v\,\Delta v,\]
+    <p>where \(\mathbf r_u=\partial\mathbf r/\partial u\) and \(\mathbf r_v=\partial\mathbf r/\partial v\). The patch is nearly the parallelogram they span, whose area is \(|\mathbf r_u\Delta u\times\mathbf r_v\Delta v|=|\mathbf r_u\times\mathbf r_v|\,\Delta u\,\Delta v\). Summing and refining:</p>
+    \[\iint_S f\,dS=\iint_D f(\mathbf r(u,v))\,\big|\mathbf r_u\times\mathbf r_v\big|\,du\,dv,\qquad dS=|\mathbf r_u\times\mathbf r_v|\,du\,dv.\]
+    <p><b>Graph surfaces</b> \(z=g(x,y)\): \(\mathbf r=(x,y,g)\), \(\mathbf r_x=(1,0,g_x)\), \(\mathbf r_y=(0,1,g_y)\), \(\mathbf r_x\times\mathbf r_y=(-g_x,-g_y,1)\), so \(dS=\sqrt{1+g_x^2+g_y^2}\,dA\).</p>
+    <div class="box"><h4>Symbols</h4><dl class="sym">
+     <dt>\(S\)</dt><dd>the surface; \(D\) its parameter domain.</dd>
+     <dt>\(\mathbf r_u,\mathbf r_v\)</dt><dd>tangent vectors: how the surface point moves when \(u\) or \(v\) increases.</dd>
+     <dt>\(\times\)</dt><dd>cross product; \(|\mathbf a\times\mathbf b|\) = area of the parallelogram on \(\mathbf a,\mathbf b\).</dd>
+     <dt>\(dS\)</dt><dd>area element: the area of the tiny patch.</dd>
+    </dl></div>
+   </div>
+   <div>
+    <h4>Worked example: area of a sphere of radius \(a\)</h4>
+    <p>\(\mathbf r(\varphi,\theta)=(a\sin\varphi\cos\theta,\ a\sin\varphi\sin\theta,\ a\cos\varphi)\).</p>
+    \[\mathbf r_\varphi=(a\cos\varphi\cos\theta,\ a\cos\varphi\sin\theta,\ -a\sin\varphi),\quad \mathbf r_\theta=(-a\sin\varphi\sin\theta,\ a\sin\varphi\cos\theta,\ 0).\]
+    <p>Cross product, component by component:</p>
+    \[\begin{aligned}(\mathbf r_\varphi\times\mathbf r_\theta)_x&=(a\cos\varphi\sin\theta)(0)-(-a\sin\varphi)(a\sin\varphi\cos\theta)=a^2\sin^2\varphi\cos\theta\\(\mathbf r_\varphi\times\mathbf r_\theta)_y&=(-a\sin\varphi)(-a\sin\varphi\sin\theta)-(a\cos\varphi\cos\theta)(0)=a^2\sin^2\varphi\sin\theta\\(\mathbf r_\varphi\times\mathbf r_\theta)_z&=(a\cos\varphi\cos\theta)(a\sin\varphi\cos\theta)-(a\cos\varphi\sin\theta)(-a\sin\varphi\sin\theta)=a^2\sin\varphi\cos\varphi\end{aligned}\]
+    <p>So \(\mathbf r_\varphi\times\mathbf r_\theta=a^2\sin\varphi\,(\sin\varphi\cos\theta,\sin\varphi\sin\theta,\cos\varphi)=a\sin\varphi\,\mathbf r\) — it points radially outward — and \(|\mathbf r_\varphi\times\mathbf r_\theta|=a^2\sin\varphi\). Therefore</p>
+    \[\text{Area}=\int_0^{2\pi}\!\!\int_0^{\pi}a^2\sin\varphi\,d\varphi\,d\theta=a^2\cdot2\pi\cdot[-\cos\varphi]_0^{\pi}=4\pi a^2 .\]
+    <h4>Geometric meaning</h4>
+    <p>\(|\mathbf r_u\times\mathbf r_v|\) is the local "stretch factor": how much area on the surface one unit of area in the \(uv\)-sheet becomes. Below, the yellow parallelogram is the image of one small parameter rectangle; its sides are \(\mathbf r_u\Delta u\) and \(\mathbf r_v\Delta v\).</p>
+   </div>
+  </div>
+  <div class="lab">
+   <div class="fig"><canvas id="w6" aria-label="3D surface with tangent vectors r_u, r_v and normal at a chosen point" style="touch-action:none"></canvas><div class="hint">Drag to rotate</div></div>
+   <div class="ctl">
+    <div class="t">Tangent vectors, normal and dS</div>
+    <label>Surface<select id="w6s">
+     <option value="para">Paraboloid z = 1 − x² − y²</option>
+     <option value="sph">Unit sphere (φ, θ)</option>
+     <option value="cyl">Cylinder x² + y² = 1</option>
+     <option value="sad">Saddle z = 0.6(x² − y²)</option>
+    </select></label>
+    <label><span>u = <output id="w6uv"></output></span><input type="range" id="w6u" min="0.05" max="0.95" step="0.005" value="0.55"></label>
+    <label><span>v = <output id="w6vv"></output></span><input type="range" id="w6v" min="0" max="1" step="0.002" value="0.12"></label>
+    <label class="chk"><input type="checkbox" id="w6f">colour by flux of F = (x, y, z), i.e. F·n</label>
+    <div class="nums" id="w6o"></div>
+    <div class="key"><span><i style="background:var(--pos)"></i>r_u</span><span><i style="background:var(--neg)"></i>r_v</span><span><i style="background:var(--nrm)"></i>N = r_u × r_v</span></div>
+   </div>
+  </div>
+ </article>
+
+ <!-- 1.7 -->
+ <article class="concept" id="f-flux">
+  <h3>1.7 Flux through a surface</h3>
+  <div class="grid2">
+   <div>
+    <h4>Intuition</h4>
+    <p>Hold a fishing net in a river. How much water passes through per second depends on the speed of the water, the area of the net, and the <em>angle</em>: face it into the current and a lot passes; turn it edge-on and nothing does. Only the component of the flow along the net's normal gets through.</p>
+    <h4>Derivation from a flat plate</h4>
+    <p>A flat plate of area \(A\) with unit normal \(\mathbf n\) sits in a uniform flow \(\mathbf F\). In time \(\Delta t\) the water that crosses fills a slanted prism with base \(A\) and slant edge \(\mathbf F\Delta t\). Its height is the component of \(\mathbf F\Delta t\) along \(\mathbf n\), i.e. \((\mathbf F\cdot\mathbf n)\Delta t\). Volume per unit time:</p>
+    \[\text{flux}=(\mathbf F\cdot\mathbf n)\,A=|\mathbf F|\,A\cos\alpha .\]
+    <h4>Definition</h4>
+    <p>For a curved surface with a chosen unit normal field \(\mathbf n\) (an <em>orientation</em>), apply this to each tiny patch and add:</p>
+    \[\iint_S\mathbf F\cdot d\mathbf S=\iint_S\mathbf F\cdot\mathbf n\,dS=\iint_D\mathbf F(\mathbf r(u,v))\cdot(\mathbf r_u\times\mathbf r_v)\,du\,dv,\]
+    <p>the last form valid when \(\mathbf n\) points the same way as \(\mathbf r_u\times\mathbf r_v\). Note the convenient cancellation: \(\mathbf n\,dS=\dfrac{\mathbf r_u\times\mathbf r_v}{|\mathbf r_u\times\mathbf r_v|}\,|\mathbf r_u\times\mathbf r_v|\,du\,dv=(\mathbf r_u\times\mathbf r_v)\,du\,dv\). No square roots needed.</p>
+    <div class="box"><h4>Symbols</h4><dl class="sym">
+     <dt>\(\mathbf n\)</dt><dd>unit normal (length 1, perpendicular to the surface) on the chosen side.</dd>
+     <dt>\(\mathbf F\cdot\mathbf n\)</dt><dd>normal component of the flow: the part that actually crosses.</dd>
+     <dt>\(d\mathbf S\)</dt><dd>vector area element \(\mathbf n\,dS\).</dd>
+     <dt>\(\alpha\)</dt><dd>angle between \(\mathbf F\) and \(\mathbf n\).</dd>
+    </dl></div>
+   </div>
+   <div>
+    <h4>Worked examples</h4>
+    <p><b>(a)</b> \(\mathbf F=(0,0,3)\) through the unit square in the \(xy\)-plane, \(\mathbf n=\mathbf k\): flux \(=3\times1=3\). Tilt the square by \(60^\circ\): flux \(=3\cos60^\circ=1.5\). Edge-on (\(90^\circ\)): 0.</p>
+    <p><b>(b)</b> \(\mathbf F=(x,y,z)\) out through the upper unit hemisphere. From 1.6, \(\mathbf r_\varphi\times\mathbf r_\theta=\sin\varphi\,\mathbf r\) (outward), and \(\mathbf F(\mathbf r)=\mathbf r\), so \(\mathbf F\cdot(\mathbf r_\varphi\times\mathbf r_\theta)=\sin\varphi\,|\mathbf r|^2=\sin\varphi\).</p>
+    \[\text{flux}=\int_0^{2\pi}\!\!\int_0^{\pi/2}\sin\varphi\,d\varphi\,d\theta=2\pi\cdot1=2\pi\approx6.2832.\]
+    <p>Sanity check: on the unit sphere \(\mathbf F\cdot\mathbf n=\mathbf r\cdot\mathbf r=1\), so flux = area of hemisphere \(=2\pi\). ✓</p>
+    <h4>Geometric meaning</h4>
+    <p>Flux counts how much of a flow goes through a surface, positive along \(\mathbf n\), negative against it. In the side view below, particles stream through a plate; tilt it and watch the count (and \(\cos\alpha\)) fall.</p>
+   </div>
+  </div>
+  <div class="lab small">
+   <div class="fig"><canvas id="w7" aria-label="Side view of a plate in a uniform flow with particles passing through"></canvas></div>
+   <div class="ctl">
+    <div class="t">Tilt the net</div>
+    <label><span>Angle α between F and n = <output id="w7av">0°</output></span><input type="range" id="w7a" min="0" max="180" step="1" value="0"></label>
+    <label><span>Flow speed |F| = <output id="w7sv">1.0</output></span><input type="range" id="w7s" min="0.2" max="2" step="0.1" value="1"></label>
+    <div class="nums" id="w7o"></div>
+    <p class="note">Past 90° the normal points against the flow: the flux becomes negative. That sign is exactly what orientation (next) is about.</p>
+   </div>
+  </div>
+ </article>
+
+ <!-- 1.8 -->
+ <article class="concept" id="f-orient">
+  <h3>1.8 Orientation of curves and surfaces</h3>
+  <div class="grid2">
+   <div>
+    <h4>Intuition</h4>
+    <p>Integrals of vector fields have signs: work done <em>with</em> the wind is positive, against it negative. So before integrating we must say which way we travel along a curve, and which side of a surface counts as "through".</p>
+    <h4>Definitions</h4>
+    <p><b>Curve.</b> An orientation is a choice of direction of travel. For a closed curve \(C\) bounding a plane region \(D\), the <b>positive orientation</b> is the one that keeps \(D\) on your <em>left</em> as you walk. For a simple outer boundary that is anticlockwise; for the boundary of a hole it is clockwise.</p>
+    <p><b>Surface.</b> An orientation is a <em>continuous</em> choice of unit normal \(\mathbf n\) at every point. Surfaces that allow this are <em>orientable</em>; the Möbius strip does not (walk once round it and your normal comes back reversed). For a closed surface the standard choice is the <b>outward</b> normal.</p>
+    <p><b>Induced (compatible) orientation of a boundary.</b> If \(S\) has normal \(\mathbf n\) and boundary \(C\), orient \(C\) so that walking along it with your head pointing along \(\mathbf n\), the surface is on your left. Equivalently, the <b>right-hand rule</b>: curl the fingers of your right hand along \(C\), and your thumb points along \(\mathbf n\). In symbols: \(\mathbf n\times\mathbf T\) points into \(S\).</p>
+    <div class="box"><h4>Symbols</h4><dl class="sym">
+     <dt>\(-C\)</dt><dd>the same curve travelled backwards.</dd>
+     <dt>\(\partial D,\ \partial S,\ \partial E\)</dt><dd>"boundary of", always with the induced orientation.</dd>
+     <dt>\(\mathbf T\)</dt><dd>unit tangent of \(C\) in the direction of travel.</dd>
+    </dl></div>
+   </div>
+   <div>
+    <h4>Worked example</h4>
+    <p>The unit disk in the plane \(z=0\). With \(\mathbf n=\mathbf k\) (up), the right-hand rule makes the boundary circle anticlockwise when seen from above: \(\mathbf r(t)=(\cos t,\sin t,0)\). For \(\mathbf F=(-y,x,0)\) the circulation is \(+2\pi\). Choose \(\mathbf n=-\mathbf k\) instead and the boundary must run clockwise, \(\mathbf r(t)=(\cos t,-\sin t,0)\), giving \(-2\pi\). The flux of \(\nabla\times\mathbf F=(0,0,2)\) also flips: \(+2\pi\) up, \(-2\pi\) down. Orientations of surface and boundary must be flipped <em>together</em> — that is the content of "compatible".</p>
+    <h4>Geometric meaning</h4>
+    <p>Orientation is bookkeeping for signs. Every theorem here pairs a region with its boundary, and the pairing only works if the boundary's direction is the one induced by the region's orientation.</p>
+   </div>
+  </div>
+  <svg class="svgfig" viewBox="0 0 960 300" role="img" aria-label="Three orientation diagrams: plane region with anticlockwise boundary and clockwise hole, surface with right-hand rule, closed surface with outward normals">
+   <defs><marker id="ah" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="var(--pos)"/></marker>
+   <marker id="ahn" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="var(--nrm)"/></marker></defs>
+   <g>
+    <path d="M60,150 C60,70 200,50 250,110 C290,160 260,240 170,245 C90,250 60,210 60,150 Z" fill="var(--panel2)" stroke="var(--ink)" stroke-width="2"/>
+    <path d="M110,95 A100,100 0 0 1 230,95" fill="none" stroke="var(--pos)" stroke-width="3" marker-end="url(#ah)" transform="translate(-10,-20)"/>
+    <path d="M240,232 C200,262 120,262 85,225" fill="none" stroke="var(--pos)" stroke-width="3" marker-end="url(#ah)" transform="translate(0,14)"/>
+    <circle cx="165" cy="160" r="34" fill="var(--bg)" stroke="var(--ink)" stroke-width="2"/>
+    <path d="M140,140 A32,32 0 0 1 190,140" fill="none" stroke="var(--neg)" stroke-width="3" marker-start="url(#ah)" transform="translate(0,-14)"/>
+    <text x="150" y="290" text-anchor="middle">Region on the left: outer ↺, hole ↻</text>
+   </g>
+   <g transform="translate(320,0)">
+    <path d="M40,190 C80,120 220,110 270,170 C240,230 90,250 40,190 Z" fill="var(--panel2)" stroke="var(--ink)" stroke-width="2"/>
+    <path d="M70,215 C120,245 230,232 262,186" fill="none" stroke="var(--pos)" stroke-width="3" marker-end="url(#ah)" transform="translate(0,8)"/>
+    <line x1="155" y1="175" x2="155" y2="70" stroke="var(--nrm)" stroke-width="3" marker-end="url(#ahn)"/>
+    <text x="165" y="80">n</text>
+    <text x="155" y="290" text-anchor="middle">Right-hand rule: fingers along C, thumb = n</text>
+   </g>
+   <g transform="translate(650,0)">
+    <ellipse cx="150" cy="150" rx="95" ry="95" fill="var(--panel2)" stroke="var(--ink)" stroke-width="2"/>
+    <ellipse cx="150" cy="150" rx="95" ry="28" fill="none" stroke="var(--muted)" stroke-dasharray="4 4"/>
+    <g stroke="var(--nrm)" stroke-width="3" marker-end="url(#ahn)">
+     <line x1="150" y1="55" x2="150" y2="15"/><line x1="245" y1="150" x2="285" y2="150"/><line x1="55" y1="150" x2="15" y2="150"/><line x1="150" y1="245" x2="150" y2="282"/>
+     <line x1="217" y1="83" x2="245" y2="55"/><line x1="83" y1="217" x2="55" y2="245"/></g>
+    <text x="150" y="155" text-anchor="middle">E</text>
+    <text x="150" y="298" text-anchor="middle">Closed surface: n points out</text>
+   </g>
+  </svg>
+ </article>
+
+ <!-- 1.9 -->
+ <article class="concept" id="f-normal">
+  <h3>1.9 Normal and tangent vectors</h3>
+  <div class="grid2">
+   <div>
+    <h4>Intuition</h4>
+    <p>A tangent vector points <em>along</em> a curve or surface (the direction you could walk). A normal vector points straight <em>out of</em> it. Line integrals use tangents; flux uses normals.</p>
+    <h4>Definitions — curves</h4>
+    <p>Unit tangent: \(\mathbf T=\dfrac{\mathbf r'(t)}{|\mathbf r'(t)|}\). For a plane curve \(\mathbf r=(x(t),y(t))\) travelled anticlockwise round a region, the <b>outward unit normal</b> is \(\mathbf T\) turned \(90^\circ\) clockwise:</p>
+    \[\mathbf n=\frac{(y'(t),\,-x'(t))}{|\mathbf r'(t)|},\qquad\text{so}\qquad \mathbf n\,ds=(dy,\,-dx).\]
+    <p>Check on the unit circle: \(\mathbf r'=(-\sin t,\cos t)\) gives \(\mathbf n=(\cos t,\sin t)\), pointing out. ✓ (Toggle "unit T and normal n" in the 1.2 explorer.)</p>
+    <h4>Definitions — surfaces</h4>
+    <p>Tangent vectors \(\mathbf r_u,\mathbf r_v\) span the tangent plane. A normal is their cross product \(\mathbf N=\mathbf r_u\times\mathbf r_v\), unit normal \(\mathbf n=\mathbf N/|\mathbf N|\). For a graph \(z=g(x,y)\): \(\mathbf N=(-g_x,-g_y,1)\) (upward). For a level surface \(G(x,y,z)=c\): \(\mathbf n=\nabla G/|\nabla G|\), since the gradient is perpendicular to level sets (1.4).</p>
+   </div>
+   <div>
+    <h4>Worked example</h4>
+    <p>Paraboloid \(z=1-x^2-y^2\) at \((0.5,0.5,0.5)\). Graph formula: \(g_x=-2x=-1\), \(g_y=-1\), so \(\mathbf N=(1,1,1)\), \(\mathbf n=\tfrac1{\sqrt3}(1,1,1)\approx(0.577,0.577,0.577)\).</p>
+    <p>Same surface as the level set \(G=x^2+y^2+z=1\): \(\nabla G=(2x,2y,1)=(1,1,1)\) at that point. Same direction ✓.</p>
+    <p>Tangent check: \(\mathbf r_x=(1,0,g_x)=(1,0,-1)\); \(\mathbf r_x\cdot\mathbf N=1+0-1=0\) ✓; \(\mathbf r_y=(0,1,-1)\), \(\mathbf r_y\cdot\mathbf N=0\) ✓.</p>
+    <h4>Geometric meaning</h4>
+    <p>\(\mathbf F\cdot\mathbf T\) = how much the field flows along a curve (circulation). \(\mathbf F\cdot\mathbf n\) = how much it flows across (flux). Green's theorem comes in a tangential form and a normal form for exactly this reason. In the 1.6 explorer, the purple arrow is \(\mathbf N=\mathbf r_u\times\mathbf r_v\) built from the two tangent arrows.</p>
+   </div>
+  </div>
+ </article>
+
+ <!-- 1.10 -->
+ <article class="concept" id="f-closed">
+  <h3>1.10 Closed curves, closed surfaces and simply connected regions</h3>
+  <div class="grid2">
+   <div>
+    <h4>Intuition</h4>
+    <p>A closed curve ends where it starts (a rubber band). A closed surface encloses a volume with no edge (a balloon). A region is simply connected when it has no holes: any rubber band lying in it can be shrunk to a point without leaving it.</p>
+    <h4>Definitions</h4>
+    <p>A curve \(\mathbf r:[a,b]\to\mathbb R^n\) is <b>closed</b> if \(\mathbf r(a)=\mathbf r(b)\), and <b>simple</b> if it does not cross itself (\(\mathbf r(t_1)\neq\mathbf r(t_2)\) for \(a\le t_1&lt;t_2&lt;b\)). By the Jordan curve theorem a simple closed plane curve splits the plane into a bounded inside and an unbounded outside.</p>
+    <p>A <b>closed surface</b> is a bounded surface without boundary curve (sphere, cube surface, torus); it is the boundary \(\partial E\) of a solid \(E\).</p>
+    <p>A connected open region \(D\) is <b>simply connected</b> if every closed curve in \(D\) can be continuously shrunk to a point within \(D\). In the plane: no holes. An annulus is not simply connected. In space a solid ball minus its centre <em>is</em> simply connected (a loop can slide off the missing point) but a solid torus is not.</p>
+    <h4>Why the theorems care</h4>
+    <p>Green's Theorem needs \(P,Q\) to be differentiable on <em>all</em> of \(D\). Take the vortex \(\mathbf F=\dfrac{(-y,\,x)}{x^2+y^2}\), undefined at the origin. Compute: \(Q_x=\dfrac{(x^2+y^2)-2x^2}{(x^2+y^2)^2}=\dfrac{y^2-x^2}{(x^2+y^2)^2}\) and \(P_y=-\dfrac{(x^2+y^2)-2y^2}{(x^2+y^2)^2}=\dfrac{y^2-x^2}{(x^2+y^2)^2}\), so \(Q_x-P_y=0\) wherever defined. Yet on the unit circle \(\mathbf F=(-\sin t,\cos t)\), \(\mathbf F\cdot\mathbf r'=1\), circulation \(2\pi\neq0\). No contradiction: the disk contains the bad point, so the hypothesis fails. (Try the "vortex" field in the Green lab.)</p>
+   </div>
+   <div>
+    <svg class="svgfig" viewBox="0 0 460 470" role="img" aria-label="Gallery: closed simple curve, closed non-simple curve, open curve, simply connected region, annulus, closed surface">
+     <g fill="none" stroke="var(--ink)" stroke-width="2.5">
+      <path d="M30,80 C30,20 140,20 140,70 C140,120 60,140 30,80Z" fill="var(--panel2)"/>
+      <path d="M190,40 C300,140 300,0 190,110 C160,140 160,10 190,40Z"/>
+      <path d="M340,110 C350,30 420,90 440,30"/>
+      <path d="M40,230 C20,180 120,160 150,200 C180,240 120,300 70,280 C40,270 50,250 40,230Z" fill="var(--panel2)"/>
+      <circle cx="260" cy="230" r="60" fill="var(--panel2)"/><circle cx="260" cy="230" r="24" fill="var(--bg)"/>
+      <circle cx="390" cy="230" r="55" fill="var(--panel2)"/>
+      <ellipse cx="390" cy="230" rx="55" ry="16" stroke="var(--muted)" stroke-dasharray="4 4"/>
+      <ellipse cx="120" cy="400" rx="90" ry="45" fill="var(--panel2)"/>
+      <path d="M85,398 C105,415 135,415 155,398" /><path d="M95,405 C110,392 130,392 145,405"/>
+      <path d="M260,430 C280,350 350,350 380,420" stroke="var(--pos)"/>
+     </g>
+     <text x="85" y="150" text-anchor="middle">closed, simple</text>
+     <text x="225" y="150" text-anchor="middle">closed, not simple</text>
+     <text x="390" y="150" text-anchor="middle">not closed</text>
+     <text x="95" y="320" text-anchor="middle">simply connected</text>
+     <text x="260" y="320" text-anchor="middle">annulus: not simply connected</text>
+     <text x="390" y="305" text-anchor="middle">sphere: closed surface</text>
+     <text x="120" y="465" text-anchor="middle">torus: closed surface, loop can't shrink</text>
+     <text x="320" y="465" text-anchor="middle">a loop stuck round the hole</text>
+    </svg>
+    <h4>Worked example</h4>
+    <p>Annulus \(1\le x^2+y^2\le4\): its boundary is the outer circle (anticlockwise) <em>plus</em> the inner circle (clockwise). For the vortex field, the outer circle gives \(+2\pi\), the inner clockwise circle gives \(-2\pi\), total \(0=\iint_D 0\,dA\). Green's Theorem holds on the annulus once every boundary piece is included.</p>
+    <h4>Geometric meaning</h4>
+    <p>Boundaries are what the theorems integrate over, so the region must actually <em>have</em> the boundary we think it does, and the field must be smooth everywhere inside. Holes add boundary pieces; singular points break the hypotheses.</p>
+   </div>
+  </div>
+ </article>
+
+ <!-- 1.11 -->
+ <article class="concept" id="f-local">
+  <h3>1.11 From local derivatives to global integrals</h3>
+  <div class="grid2">
+   <div>
+    <h4>Intuition</h4>
+    <p>Your bank balance today minus your balance a year ago equals the sum of every daily change. Every intermediate balance appears twice — once as "today" (+) and once as "yesterday" (−) — and cancels. Only the endpoints survive. That cancellation is the engine of every theorem on this page.</p>
+    <h4>The 1-D version: the Fundamental Theorem of Calculus</h4>
+    <p>Split \([a,b]\) at \(a=x_0&lt;x_1&lt;\dots&lt;x_n=b\). Then, exactly,</p>
+    \[f(b)-f(a)=\sum_{k=1}^{n}\big[f(x_k)-f(x_{k-1})\big]\quad(\text{telescoping: interior }f(x_k)\text{ cancel}).\]
+    <p>By the mean value theorem each bracket equals \(f'(c_k)\,\Delta x_k\) for some \(c_k\), so the right side is a Riemann sum for \(\int_a^bf'\). Letting \(n\to\infty\): \(\displaystyle\int_a^b f'(x)\,dx=f(b)-f(a)\). The "boundary" of \([a,b]\) is the two points, with signs \(+b,\ -a\).</p>
+    <h4>The 2-D version</h4>
+    <p>Cover a region with small squares, each circulated anticlockwise. Each square's circulation ≈ (scalar curl) × (area), by 1.4. Add them all: every interior edge is used twice in opposite directions and cancels, so the sum equals the circulation round the outer boundary. Hence</p>
+    \[\oint_{\partial D}\mathbf F\cdot d\mathbf r=\sum_{\text{squares}}\text{circ}\approx\sum(Q_x-P_y)\,\Delta A\ \longrightarrow\ \iint_D(Q_x-P_y)\,dA.\]
+    <p>That is Green's Theorem, in outline. Replace squares by small boxes and circulation by outward flux and you get the Divergence Theorem; tile a curved surface by small patches and you get Stokes'.</p>
+   </div>
+   <div>
+    <h4>Worked example (1-D)</h4>
+    <p>\(f(x)=x^3\) on \([0,2]\), four pieces: \(f(0.5)-f(0)=0.125\), \(f(1)-f(0.5)=0.875\), \(f(1.5)-f(1)=2.375\), \(f(2)-f(1.5)=4.625\). Sum \(=8=f(2)-f(0)\) exactly, and \(\int_0^2 3x^2dx=8\) ✓.</p>
+    <h4>Worked example (2-D)</h4>
+    <p>\(\mathbf F=(-y,x)\), unit square split into four quarter squares of side \(\tfrac12\). Each has circulation \(2\times\tfrac14=\tfrac12\) (curl 2 × area). Sum \(=2\). Directly round the outside: bottom \(\int_0^1 \!P(x,0)dx=0\); right \(\int_0^1 Q(1,y)dy=1\); top (leftwards) \(-\int_0^1 P(x,1)dx=-\int_0^1(-1)dx=1\); left (downwards) \(-\int_0^1Q(0,y)dy=0\). Total \(2\) ✓.</p>
+    <h4>Geometric meaning</h4>
+    <p>A derivative is a <em>local</em> difference; an integral is a <em>global</em> sum. Summing local differences over a region leaves only what is on the edge. The lab below shows both: the telescoping staircase in 1-D, and in 2-D the numerical sum of all cell circulations against the boundary circulation (they agree to machine precision, not just approximately — the cancellation is exact).</p>
+   </div>
+  </div>
+  <div class="lab">
+   <div class="fig split">
+    <div class="pane"><canvas id="w10a" aria-label="Telescoping sum of increments of a function"></canvas></div>
+    <div class="pane"><canvas id="w10b" aria-label="Grid of cells coloured by circulation with cancelling interior edges"></canvas></div>
+   </div>
+   <div class="ctl">
+    <div class="t">Cancellation lab</div>
+    <label><span>Pieces per side n = <output id="w10nv">4</output></span><input type="range" id="w10n" min="1" max="16" step="1" value="4"></label>
+    <label>Field for the 2-D grid<select id="w10f">
+     <option value="-y|x">(−y, x)  curl 2</option>
+     <option value="-y^3|x^3">(−y³, x³)</option>
+     <option value="sin(y)|x*y">(sin y, xy)</option>
+     <option value="x|y">(x, y)  curl 0</option>
+    </select></label>
+    <label class="chk"><input type="checkbox" id="w10c" checked>fade interior edges (they cancel)</label>
+    <div class="nums" id="w10o"></div>
+    <p class="note">Left: \(f(x)=x^3\) on \([0,2]\); each coloured rise is one term \(f(x_k)-f(x_{k-1})\); stacked on the right they make exactly \(f(2)-f(0)=8\). Right: cells inside a blob, coloured by their circulation.</p>
+   </div>
+  </div>
+ </article>
+ </div></div>
+</section>
+<!-- ======================= GREEN ======================= -->
+<section class="chap" id="green">
+ <div class="chap-head band"><div class="wrap">
+  <div class="num">Chapter 2</div>
+  <h2>Green's Theorem</h2>
+  <p>Circulation round the edge of a flat region equals the total spin inside it.</p>
+ </div></div>
+ <div class="band"><div class="wrap">
+  <div class="thm">
+   <b class="ui">Theorem (Green, 1828)</b>
+   Let \(C\) be a positively oriented, piecewise-smooth, simple closed curve in the plane and let \(D\) be the region it encloses. If \(P\) and \(Q\) have continuous first partial derivatives on an open set containing \(D\), then
+   \[\oint_C P\,dx+Q\,dy=\iint_D\Big(\frac{\partial Q}{\partial x}-\frac{\partial P}{\partial y}\Big)\,dA .\]
+  </div>
+  <div class="grid2">
+   <div>
+    <h4>What each term represents</h4>
+    <dl class="sym">
+     <dt>\(\oint_C P\,dx+Q\,dy\)</dt><dd>the circulation of \(\mathbf F=(P,Q)\) round \(C\): \(\oint_C\mathbf F\cdot d\mathbf r=\oint_C(\mathbf F\cdot\mathbf T)\,ds\). It adds the tangential component of the field along the boundary (1.5).</dd>
+     <dt>\(\dfrac{\partial Q}{\partial x}-\dfrac{\partial P}{\partial y}\)</dt><dd>the scalar curl: circulation per unit area at each point (1.4), i.e. twice the angular speed of a paddle wheel there.</dd>
+     <dt>\(dA\)</dt><dd>the area element \(dx\,dy\).</dd>
+     <dt>\(D\)</dt><dd>the region: the boundary curve together with everything inside it. It must be bounded, and \(P,Q\) must be smooth at every point of it (no singularities, 1.10).</dd>
+     <dt>\(C=\partial D\)</dt><dd>its boundary, traversed with \(D\) on the left.</dd>
+    </dl>
+    <h4>Why the curve must be positively oriented</h4>
+    <p>The right side does not mention direction at all: it is an ordinary area integral. The left side changes sign if you reverse \(C\). So the equation can only hold for one of the two directions. Which one? In the derivation of 1.4 each tiny square was circulated <em>anticlockwise</em> to get \(+(Q_x-P_y)h^2\). When we glue squares together, the surviving outer edges inherit that anticlockwise direction, i.e. the region stays on the left. Walk the other way and you get \(-\iint_D(Q_x-P_y)\,dA\).</p>
+   </div>
+   <div>
+    <h4>How circulation round the boundary relates to curl inside</h4>
+    <p>Think of \(D\) as a sheet of water. Each point spins at a local rate given by the curl. Tiny neighbouring eddies rub against each other along shared edges: one pushes one way, the other pushes back, and their contributions cancel. Only along the outer edge is there nothing to cancel against. So the net circulation you measure by walking round the edge is precisely the sum of all the tiny spins inside. A field can have a large circulation round \(C\) even if it looks calm near \(C\), as long as there is spin somewhere inside — and vice versa.</p>
+    <h4>A second form: flux (the 2-D Divergence Theorem)</h4>
+    <p>Apply Green to the field \((-Q,P)\) (rotate \(\mathbf F\) by 90°): \(\oint_C -Q\,dx+P\,dy=\iint_D(P_x+Q_y)\,dA\). By 1.9, \(\mathbf n\,ds=(dy,-dx)\), so the left side is \(\oint_C(P\,dy-Q\,dx)=\oint_C\mathbf F\cdot\mathbf n\,ds\):</p>
+    \[\oint_C\mathbf F\cdot\mathbf n\,ds=\iint_D\nabla\cdot\mathbf F\,dA .\]
+    <p>Outward flux across the edge = total divergence inside. Chapter 4 is this statement one dimension up.</p>
+    <h4>Special case: areas</h4>
+    <p>Choose \(P=-\tfrac y2,\ Q=\tfrac x2\): then \(Q_x-P_y=1\), and \(\text{Area}(D)=\tfrac12\oint_C(x\,dy-y\,dx)\). This is how a planimeter measures area by tracing a boundary.</p>
+   </div>
+  </div>
+
+  <h3 style="margin-top:28px">The Green lab</h3>
+  <p>Pick a field and a region. The background colour is the curl \(Q_x-P_y\) (red = anticlockwise spin, blue = clockwise). Small wheels inside the region spin at \(\tfrac12\)curl. Dots run round the boundary in the positive direction. Sweep the accumulation slider to add up curl column by column; the running total grows until it equals the circulation. You can also type your own \(P\) and \(Q\), and drag the region.</p>
+  <div class="lab tall">
+   <div class="fig"><canvas id="gl" aria-label="Green's theorem lab: curl heat map, vector field, boundary circulation" style="touch-action:none"></canvas><div class="hint">Drag the region to move it</div></div>
+   <div class="ctl">
+    <label>Vector field (P, Q)<select id="glf">
+     <option value="-y|x">(−y, x)  uniform spin, curl 2</option>
+     <option value="x^4|x*y">(x⁴, xy)  Example 2, curl y</option>
+     <option value="-y^3|x^3">(−y³, x³)  curl 3(x² + y²)</option>
+     <option value="x|y">(x, y)  no spin, curl 0</option>
+     <option value="y^2|3*x*y">(y², 3xy)  curl y</option>
+     <option value="sin(y)|cos(x)">(sin y, cos x)  curl −sin x − cos y</option>
+     <option value="-y/(x^2+y^2)|x/(x^2+y^2)">vortex (−y, x)/(x² + y²)  singular</option>
+     <option value="custom">Custom…</option>
+    </select></label>
+    <div class="row" id="glc" hidden>
+     <label style="flex:1">P(x, y)<input type="text" id="glP" value="-y + x*y"></label>
+     <label style="flex:1">Q(x, y)<input type="text" id="glQ" value="x^2"></label>
+     <div class="err" id="gle"></div>
+    </div>
+    <label>Region D<select id="glr">
+     <option value="circle">Disk, radius 1.2</option>
+     <option value="square">Square [−1, 1]²</option>
+     <option value="tri">Triangle (0,0), (1,0), (0,1)</option>
+     <option value="ellipse">Ellipse 1.5 × 0.9</option>
+     <option value="cardioid">Cardioid</option>
+     <option value="flower">Flower</option>
+    </select></label>
+    <label><span>Accumulate ∬ curl dA, sweeping left → right: <output id="glav">100%</output></span><input type="range" id="gla" min="0" max="1" step="0.002" value="1"></label>
+    <div class="row"><label class="chk"><input type="checkbox" id="glw" checked>paddle wheels</label><label class="chk"><input type="checkbox" id="gla2" checked>field arrows</label><label class="chk"><input type="checkbox" id="glrev">reverse C</label><button id="glreset">Centre region</button></div>
+    <div class="nums" id="glo"></div>
+    <div class="msg" id="glm"></div>
+   </div>
+  </div>
+
+  <h3 style="margin-top:36px">Complete proof</h3>
+  <p>We prove the two halves separately, because the theorem is the sum of</p>
+  \[\text{(I)}\ \ \oint_C P\,dx=-\iint_D\frac{\partial P}{\partial y}\,dA\qquad\text{and}\qquad\text{(II)}\ \ \oint_C Q\,dy=\iint_D\frac{\partial Q}{\partial x}\,dA .\]
+  <div class="proof">
+   <h4>Part A — a rectangle</h4>
+   <div class="step"><p>Let \(D=[a,b]\times[c,d]\). Its positively oriented boundary consists of four segments:
+   \(C_1\): bottom, \((x,c)\), \(x\) from \(a\) to \(b\);
+   \(C_2\): right, \((b,y)\), \(y\) from \(c\) to \(d\);
+   \(C_3\): top, \((x,d)\), \(x\) from \(b\) to \(a\);
+   \(C_4\): left, \((a,y)\), \(y\) from \(d\) to \(c\).</p></div>
+   <div class="step"><p><b>Double integral for (I).</b> \(P_y\) is continuous, so by Fubini's theorem we may integrate in \(y\) first. For fixed \(x\), \(y\mapsto P(x,y)\) is an ordinary function whose derivative is \(P_y(x,y)\); the Fundamental Theorem of Calculus gives</p>
+   \[\int_c^d\frac{\partial P}{\partial y}(x,y)\,dy=P(x,d)-P(x,c).\]
+   <p>Hence</p>
+   \[-\iint_D\frac{\partial P}{\partial y}\,dA=-\int_a^b\big[P(x,d)-P(x,c)\big]\,dx=\int_a^bP(x,c)\,dx-\int_a^bP(x,d)\,dx .\]</div>
+   <div class="step"><p><b>Line integral for (I).</b> On \(C_2\) and \(C_4\), \(x\) is constant, so \(dx=0\) and \(\int P\,dx=0\). On \(C_1\), \(\mathbf r(x)=(x,c)\), \(dx=dx\): \(\int_{C_1}P\,dx=\int_a^bP(x,c)\,dx\). On \(C_3\), \(x\) runs from \(b\) down to \(a\): \(\int_{C_3}P\,dx=\int_b^aP(x,d)\,dx=-\int_a^bP(x,d)\,dx\). Adding,</p>
+   \[\oint_C P\,dx=\int_a^bP(x,c)\,dx-\int_a^bP(x,d)\,dx ,\]
+   <p>which is the same as Step 2. So (I) holds for rectangles.</p></div>
+   <div class="step"><p><b>(II) for the rectangle.</b> Now integrate in \(x\) first: \(\int_a^b Q_x(x,y)\,dx=Q(b,y)-Q(a,y)\), so \(\iint_DQ_x\,dA=\int_c^dQ(b,y)\,dy-\int_c^dQ(a,y)\,dy\). On the boundary, \(dy=0\) on \(C_1,C_3\); \(\int_{C_2}Q\,dy=\int_c^dQ(b,y)\,dy\); \(\int_{C_4}Q\,dy=\int_d^cQ(a,y)\,dy=-\int_c^dQ(a,y)\,dy\). Equal again. Adding (I) and (II) proves Green's Theorem for rectangles.</p></div>
+
+   <h4>Part B — regions bounded by graphs</h4>
+   <div class="step"><p>Call \(D\) <b>type I</b> if \(D=\{(x,y):a\le x\le b,\ g_1(x)\le y\le g_2(x)\}\) with \(g_1,g_2\) continuous (and piecewise smooth). Then exactly as in Step 2, with the inner limits now depending on \(x\):</p>
+   \[-\iint_D P_y\,dA=-\int_a^b\Big[P(x,y)\Big]_{y=g_1(x)}^{y=g_2(x)}dx=\int_a^bP(x,g_1(x))\,dx-\int_a^bP(x,g_2(x))\,dx .\]</div>
+   <div class="step"><p>The boundary is: bottom graph \(\mathbf r(x)=(x,g_1(x))\), \(x:a\to b\), giving \(\int_a^bP(x,g_1(x))\,dx\) (since \(dx=dx\)); the vertical side \(x=b\) (possibly a single point), on which \(dx=0\); the top graph traversed from \(x=b\) back to \(x=a\), giving \(-\int_a^bP(x,g_2(x))\,dx\); and the vertical side \(x=a\), contributing 0. The sum matches, so (I) holds for every type I region.</p></div>
+   <div class="step"><p>Symmetrically, call \(D\) <b>type II</b> if \(D=\{c\le y\le d,\ h_1(y)\le x\le h_2(y)\}\). Integrating in \(x\) first, \(\iint_DQ_x\,dA=\int_c^dQ(h_2(y),y)\,dy-\int_c^dQ(h_1(y),y)\,dy\); the right graph is traversed upward and the left graph downward, giving the same two terms, while horizontal pieces have \(dy=0\). So (II) holds for type II regions.</p></div>
+   <div class="step"><p>If \(D\) is both type I and type II (disks, triangles, rectangles, ellipses, any convex region), add (I) and (II): Green's Theorem holds.</p></div>
+
+   <h4>Part C — general regions: cutting and cancelling</h4>
+   <div class="step"><p>Cut a general region \(D\) by finitely many line segments into pieces \(D_1,\dots,D_m\), each of type I and II (or, for the approximation argument, into tiny squares). Apply Part B to each piece with its own positive orientation and add:</p>
+   \[\sum_{k=1}^m\oint_{\partial D_k}P\,dx+Q\,dy=\sum_{k=1}^m\iint_{D_k}(Q_x-P_y)\,dA .\]</div>
+   <div class="step"><p><b>Right side.</b> The pieces overlap only along cut lines, which have zero area, so the double integrals add up to \(\iint_D(Q_x-P_y)\,dA\).</p></div>
+   <div class="step"><p><b>Left side — why internal boundaries cancel.</b> Let \(\sigma\) be a cut segment shared by \(D_j\) and \(D_k\). The positive orientation keeps each piece on the walker's left. \(D_j\) and \(D_k\) lie on <em>opposite</em> sides of \(\sigma\), so the two walks along \(\sigma\) go in opposite directions. Since reversing a path negates a line integral, \(\int_{\sigma}+\int_{-\sigma}=0\). Every cut segment cancels in this way; what remains are the pieces of \(\partial D_k\) that lie on the original curve \(C\), each still traversed with \(D\) on the left. Their sum is \(\oint_C P\,dx+Q\,dy\).</p></div>
+   <div class="step"><p>Equating the two sides proves the theorem for \(D\). If \(D\) has holes, the same argument works: the leftover boundary is the outer curve anticlockwise <em>plus</em> each inner curve clockwise (1.10). For completely general piecewise-smooth \(C\) one approximates \(D\) by unions of small squares and passes to the limit; the integrands are continuous, so both sides converge.</p>
+   <p class="qed">∎</p></div>
+  </div>
+
+  <h3 style="margin-top:36px">Solved examples</h3>
+  <div class="ex">
+   <h4>Example 1 — uniform rotation round a disk</h4>
+   <p>\(\mathbf F=(-y,x)\), \(C\): circle of radius \(R\), anticlockwise.</p>
+   <p><b>Line integral.</b> \(\mathbf r(t)=(R\cos t,R\sin t)\), \(dx=-R\sin t\,dt\), \(dy=R\cos t\,dt\).
+   \(P\,dx+Q\,dy=(-R\sin t)(-R\sin t\,dt)+(R\cos t)(R\cos t\,dt)=R^2(\sin^2t+\cos^2t)\,dt=R^2\,dt\). So \(\oint_C=\int_0^{2\pi}R^2\,dt=2\pi R^2\).</p>
+   <p><b>Double integral.</b> \(Q_x-P_y=\partial_x(x)-\partial_y(-y)=1+1=2\). So \(\iint_D2\,dA=2\cdot\pi R^2=2\pi R^2\). ✓ For \(R=1.2\) both equal \(2\pi(1.44)\approx9.0478\) — compare with the lab (disk, first field).</p>
+  </div>
+  <div class="ex">
+   <h4>Example 2 — a triangle, both sides by hand</h4>
+   <p>Evaluate \(\oint_C x^4\,dx+xy\,dy\), \(C\) the triangle \((0,0)\to(1,0)\to(0,1)\to(0,0)\) (anticlockwise).</p>
+   <p><b>Directly.</b><br>
+   \(C_1\): \((t,0)\), \(0\le t\le1\): \(dx=dt,\ dy=0\Rightarrow\int_0^1t^4\,dt=\tfrac15\).<br>
+   \(C_2\): \((1-t,\,t)\): \(dx=-dt,\ dy=dt\Rightarrow\int_0^1\big[(1-t)^4(-1)+(1-t)t\big]dt=-\tfrac15+\big(\tfrac12-\tfrac13\big)=-\tfrac15+\tfrac16\).<br>
+   \(C_3\): \((0,1-t)\): \(x=0\) so both terms vanish \(\Rightarrow0\).<br>
+   Total: \(\tfrac15-\tfrac15+\tfrac16=\tfrac16\).</p>
+   <p><b>By Green.</b> \(Q_x-P_y=y-0=y\). The triangle is \(0\le x\le1,\ 0\le y\le1-x\):
+   \(\displaystyle\int_0^1\!\!\int_0^{1-x}y\,dy\,dx=\int_0^1\frac{(1-x)^2}{2}dx=\Big[-\frac{(1-x)^3}{6}\Big]_0^1=\frac16\approx0.1667.\) ✓ (Lab: field "(x⁴, xy)", region "Triangle".)</p>
+  </div>
+  <div class="ex">
+   <h4>Example 3 — area of an ellipse</h4>
+   <p>\(x=a\cos t,\ y=b\sin t\). Then \(x\,dy-y\,dx=a\cos t\cdot b\cos t\,dt-b\sin t\cdot(-a\sin t)\,dt=ab\,dt\). Area \(=\tfrac12\int_0^{2\pi}ab\,dt=\pi ab\). No double integral needed.</p>
+  </div>
+  <div class="ex">
+   <h4>Example 4 — when the line integral is hopeless</h4>
+   <p>\(\oint_C(3y-e^{\sin x})\,dx+(7x+\sqrt{y^4+1})\,dy\), \(C\): the circle \(x^2+y^2=9\). Parametrising gives integrals with no elementary antiderivative. But \(Q_x-P_y=7-3=4\), so the answer is \(4\times\text{area}=4\cdot9\pi=36\pi\approx113.10\). The ugly terms \(e^{\sin x}\) and \(\sqrt{y^4+1}\) have zero curl (each depends only on its "own" variable) and drop out.</p>
+  </div>
+ </div></div>
+</section>
+<!-- ======================= STOKES ======================= -->
+<section class="chap" id="stokes">
+ <div class="chap-head band"><div class="wrap">
+  <div class="num">Chapter 3</div>
+  <h2>Stokes' Theorem</h2>
+  <p>Green's Theorem for a surface that is allowed to bend in space.</p>
+ </div></div>
+ <div class="band"><div class="wrap">
+  <div class="thm">
+   <b class="ui">Theorem (Kelvin–Stokes)</b>
+   Let \(S\) be an oriented, piecewise-smooth surface with unit normal \(\mathbf n\), bounded by a simple, closed, piecewise-smooth curve \(C\) carrying the induced (positive) orientation. If the components of \(\mathbf F\) have continuous first partial derivatives on an open region containing \(S\), then
+   \[\oint_C\mathbf F\cdot d\mathbf r=\iint_S(\nabla\times\mathbf F)\cdot\mathbf n\,dS .\]
+  </div>
+  <div class="grid2">
+   <div>
+    <h4>The ingredients</h4>
+    <dl class="sym">
+     <dt>\(\mathbf F\)</dt><dd>a vector field in space, \(\mathbf F=(P,Q,R)\), smooth on and near \(S\). Think of it as the velocity of a fluid.</dd>
+     <dt>\(C\)</dt><dd>the boundary (edge) of \(S\): one closed curve, like the rim of a bowl or a butterfly net. Left side: the circulation of \(\mathbf F\) round the rim (1.5).</dd>
+     <dt>\(S\)</dt><dd>any surface whose edge is \(C\) — flat or curved, a cap, a bag. It does not have to be closed; it must be orientable.</dd>
+     <dt>\(\nabla\times\mathbf F\)</dt><dd>the curl: at each point an arrow whose direction is the local axis of rotation and whose length is twice the local angular speed (1.4).</dd>
+     <dt>\(\mathbf n\)</dt><dd>the chosen unit normal of \(S\). \((\nabla\times\mathbf F)\cdot\mathbf n\) is the component of spin about the normal axis — the spin you would feel lying flat on the surface. Right side: the flux of the curl through \(S\) (1.7).</dd>
+    </dl>
+   </div>
+   <div>
+    <h4>Orientation of the surface versus its boundary</h4>
+    <p>Choose \(\mathbf n\); then \(C\) must run so that, walking along it with your head pointing along \(\mathbf n\), the surface is on your left (right-hand rule, 1.8). Flip \(\mathbf n\) and both sides change sign: the circulation because \(C\) reverses, the flux because \(\mathbf n\) reverses. The lab lets you do exactly this.</p>
+    <h4>Three consequences to look for in the lab</h4>
+    <p><b>Green is a special case.</b> If \(S\) is a flat region in the \(xy\)-plane with \(\mathbf n=\mathbf k\), then \((\nabla\times\mathbf F)\cdot\mathbf k=Q_x-P_y\) and \(dS=dA\): Stokes becomes Green.</p>
+    <p><b>Surface independence.</b> The left side depends only on \(C\). So <em>every</em> surface with the same boundary gives the same flux of curl. Flat disk, paraboloid cap, hemisphere, downward bowl — same number. (Why? Two such surfaces together form a closed surface; by Chapter 4 the flux of \(\nabla\times\mathbf F\) through it is \(\iiint\nabla\cdot(\nabla\times\mathbf F)\,dV=0\).)</p>
+    <p><b>Gradient fields have zero circulation.</b> If \(\mathbf F=\nabla f\), then \(\nabla\times\mathbf F=\mathbf 0\) and \(\oint_C\mathbf F\cdot d\mathbf r=0\) for every closed curve.</p>
+   </div>
+  </div>
+
+  <h3 style="margin-top:28px">The Stokes lab</h3>
+  <p>Drag to rotate, use the buttons or pinch to zoom. The surface is coloured by \((\nabla\times\mathbf F)\cdot\mathbf n\): red where the curl goes through it along \(\mathbf n\), blue where against. Bright dots ride round \(C\) in its induced direction. The two numbers on the right are computed independently — one from the boundary only, one from the surface only.</p>
+  <div class="lab tall">
+   <div class="fig"><canvas id="sl" aria-label="3D Stokes lab: surface, boundary curve, normals, curl and field arrows" style="touch-action:none"></canvas><div class="hint">Drag to rotate</div></div>
+   <div class="ctl">
+    <label>Surface S<select id="sls">
+     <option value="disk">Flat disk (z = 0)</option>
+     <option value="para" selected>Paraboloid cap z = 1 − x² − y²</option>
+     <option value="hemi">Hemisphere</option>
+     <option value="bowl">Downward bowl z = −0.8(1 − x² − y²)</option>
+     <option value="saddle">Saddle z = 0.5(x² − y²) (wavy rim)</option>
+     <option value="tilt">Tilted plane z = 0.6 − 0.5y (Example 3 shape)</option>
+    </select></label>
+    <label>Vector field F<select id="slf">
+     <option value="-y|x|z">(−y, x, z)  curl (0, 0, 2)</option>
+     <option value="z|x|y">(z, x, y)  curl (1, 1, 1)</option>
+     <option value="-y^2|x|z^2">(−y², x, z²)  curl (0, 0, 1 + 2y)</option>
+     <option value="x*z|y*z|x*y">(xz, yz, xy)  curl (x − y, x − y, 0)</option>
+     <option value="y*z|x*z|x*y">∇(xyz) = (yz, xz, xy)  curl 0</option>
+     <option value="custom">Custom…</option>
+    </select></label>
+    <div class="row" id="slc" hidden>
+     <label style="flex:1">P<input type="text" id="slP" value="-y"></label>
+     <label style="flex:1">Q<input type="text" id="slQ" value="x*z"></label>
+     <label style="flex:1">R<input type="text" id="slR" value="y"></label>
+     <div class="err" id="sle"></div>
+    </div>
+    <div class="row">
+     <button id="slflip">Reverse orientation</button>
+     <button id="slzi" aria-label="Zoom in">+</button><button id="slzo" aria-label="Zoom out">−</button>
+     <button id="slv1">Top view</button><button id="slv2">Side view</button>
+    </div>
+    <div class="row">
+     <label class="chk"><input type="checkbox" id="sln" checked>normals n</label>
+     <label class="chk"><input type="checkbox" id="slcu" checked>curl vectors</label>
+     <label class="chk"><input type="checkbox" id="slfa">field arrows</label>
+    </div>
+    <div class="nums" id="slo"></div>
+    <div class="msg" id="slm"></div>
+    <div class="key"><span><i style="background:var(--nrm)"></i>normal n</span><span><i style="background:var(--curl)"></i>curl ∇×F</span><span><i style="background:var(--fld)"></i>F</span><span><i style="background:var(--pos)"></i>boundary C</span></div>
+   </div>
+  </div>
+
+  <h3 style="margin-top:36px">Complete proof (for a parametrised surface)</h3>
+  <p>The strategy: pull everything back to the flat parameter domain, apply Green's Theorem there, and identify what comes out with the curl. One algebraic identity does the work.</p>
+  <div class="proof">
+   <h4>Set-up</h4>
+   <div class="step"><p>Let \(S\) be given by \(\mathbf r(u,v)=(x(u,v),y(u,v),z(u,v))\), \((u,v)\in D\), where \(D\) is a region of the \(uv\)-plane for which Green's Theorem holds, with positively oriented boundary \(\partial D\). Assume \(\mathbf r\) is \(C^2\) (twice continuously differentiable), so that \(\mathbf r_{uv}=\mathbf r_{vu}\). Orient \(S\) by</p>
+   \[\mathbf n=\frac{\mathbf r_u\times\mathbf r_v}{|\mathbf r_u\times\mathbf r_v|}.\]
+   <p>The boundary \(C\) is the image \(\mathbf r(\partial D)\), traversed as \(\partial D\) is. (This is the compatible orientation: the anticlockwise direction in \(D\), carried by \(\mathbf r\), keeps \(S\) on the left of a walker whose head points along \(\mathbf r_u\times\mathbf r_v\). If a parametrisation gives the opposite normal, swap \(u\) and \(v\).)</p></div>
+
+   <h4>Step 1 — the surface integral in parameters</h4>
+   <div class="step"><p>From 1.7, \(\mathbf n\,dS=(\mathbf r_u\times\mathbf r_v)\,du\,dv\). Therefore</p>
+   \[\iint_S(\nabla\times\mathbf F)\cdot\mathbf n\,dS=\iint_D(\nabla\times\mathbf F)\big(\mathbf r(u,v)\big)\cdot\big(\mathbf r_u\times\mathbf r_v\big)\,du\,dv .\tag{1}\]</div>
+
+   <h4>Step 2 — the line integral in parameters</h4>
+   <div class="step"><p>Parametrise \(\partial D\) by \((u(t),v(t))\), \(a\le t\le b\). Then \(C\) is \(t\mapsto\mathbf r(u(t),v(t))\), and by the chain rule</p>
+   \[\frac{d}{dt}\mathbf r(u(t),v(t))=\mathbf r_u\,u'(t)+\mathbf r_v\,v'(t).\]
+   <p>Hence</p>
+   \[\oint_C\mathbf F\cdot d\mathbf r=\int_a^b\mathbf F(\mathbf r)\cdot(\mathbf r_u u'+\mathbf r_v v')\,dt=\oint_{\partial D}\underbrace{(\mathbf F\cdot\mathbf r_u)}_{\tilde P(u,v)}\,du+\underbrace{(\mathbf F\cdot\mathbf r_v)}_{\tilde Q(u,v)}\,dv ,\tag{2}\]
+   <p>where \(\mathbf F\) is always evaluated at \(\mathbf r(u,v)\). This is an ordinary plane line integral in the \(uv\)-plane, of the field \((\tilde P,\tilde Q)\).</p></div>
+
+   <h4>Step 3 — apply Green's Theorem in the \(uv\)-plane</h4>
+   <div class="step"><p>\(\tilde P,\tilde Q\) have continuous first partials (they involve first derivatives of \(\mathbf F\) and second derivatives of \(\mathbf r\), all continuous). So</p>
+   \[\oint_{\partial D}\tilde P\,du+\tilde Q\,dv=\iint_D\Big(\frac{\partial\tilde Q}{\partial u}-\frac{\partial\tilde P}{\partial v}\Big)\,du\,dv .\tag{3}\]</div>
+
+   <h4>Step 4 — differentiate \(\tilde Q\) and \(\tilde P\)</h4>
+   <div class="step"><p>Let \(J\) be the Jacobian matrix of \(\mathbf F\), \(J_{ij}=\partial F_i/\partial x_j\), evaluated at \(\mathbf r(u,v)\). The chain rule gives \(\dfrac{\partial}{\partial u}\mathbf F(\mathbf r(u,v))=J\,\mathbf r_u\) and \(\dfrac{\partial}{\partial v}\mathbf F(\mathbf r(u,v))=J\,\mathbf r_v\). By the product rule for dot products:</p>
+   \[\frac{\partial\tilde Q}{\partial u}=\frac{\partial}{\partial u}\big(\mathbf F\cdot\mathbf r_v\big)=(J\mathbf r_u)\cdot\mathbf r_v+\mathbf F\cdot\mathbf r_{vu},\qquad \frac{\partial\tilde P}{\partial v}=\frac{\partial}{\partial v}\big(\mathbf F\cdot\mathbf r_u\big)=(J\mathbf r_v)\cdot\mathbf r_u+\mathbf F\cdot\mathbf r_{uv}.\]
+   <p>Subtract. Because \(\mathbf r\in C^2\), Clairaut gives \(\mathbf r_{uv}=\mathbf r_{vu}\), so the second-derivative terms cancel:</p>
+   \[\frac{\partial\tilde Q}{\partial u}-\frac{\partial\tilde P}{\partial v}=(J\mathbf r_u)\cdot\mathbf r_v-(J\mathbf r_v)\cdot\mathbf r_u .\tag{4}\]</div>
+
+   <h4>Step 5 — the key identity</h4>
+   <div class="step"><p><b>Lemma.</b> For any vectors \(\mathbf a,\mathbf b\in\mathbb R^3\): \((J\mathbf a)\cdot\mathbf b-(J\mathbf b)\cdot\mathbf a=(\nabla\times\mathbf F)\cdot(\mathbf a\times\mathbf b)\).</p>
+   <p><i>Proof.</i> Write \(\partial_j F_i\) for \(J_{ij}\). Then \((J\mathbf a)\cdot\mathbf b=\sum_{i,j}b_i\,\partial_jF_i\,a_j\) and \((J\mathbf b)\cdot\mathbf a=\sum_{i,j}a_i\,\partial_jF_i\,b_j\), so</p>
+   \[(J\mathbf a)\cdot\mathbf b-(J\mathbf b)\cdot\mathbf a=\sum_{i,j}\partial_jF_i\,(a_jb_i-a_ib_j).\]
+   <p>When \(i=j\) the bracket is 0. Group the remaining six terms in pairs \((i,j),(j,i)\):</p>
+   \[\begin{aligned}
+   \{1,2\}:&\quad \partial_1F_2(a_1b_2-a_2b_1)+\partial_2F_1(a_2b_1-a_1b_2)=(\partial_1F_2-\partial_2F_1)(a_1b_2-a_2b_1)\\
+   \{2,3\}:&\quad \partial_2F_3(a_2b_3-a_3b_2)+\partial_3F_2(a_3b_2-a_2b_3)=(\partial_2F_3-\partial_3F_2)(a_2b_3-a_3b_2)\\
+   \{3,1\}:&\quad \partial_3F_1(a_3b_1-a_1b_3)+\partial_1F_3(a_1b_3-a_3b_1)=(\partial_3F_1-\partial_1F_3)(a_3b_1-a_1b_3)
+   \end{aligned}\]
+   <p>Now compare with the definitions: \(\nabla\times\mathbf F=(\partial_2F_3-\partial_3F_2,\ \partial_3F_1-\partial_1F_3,\ \partial_1F_2-\partial_2F_1)\) and \(\mathbf a\times\mathbf b=(a_2b_3-a_3b_2,\ a_3b_1-a_1b_3,\ a_1b_2-a_2b_1)\). The three lines are exactly the products of matching components, so their sum is \((\nabla\times\mathbf F)\cdot(\mathbf a\times\mathbf b)\). □</p></div>
+
+   <h4>Step 6 — assemble</h4>
+   <div class="step"><p>Apply the lemma to (4) with \(\mathbf a=\mathbf r_u,\ \mathbf b=\mathbf r_v\): \(\tilde Q_u-\tilde P_v=(\nabla\times\mathbf F)(\mathbf r)\cdot(\mathbf r_u\times\mathbf r_v)\). Chain (2), (3), (4) and (1):</p>
+   \[\oint_C\mathbf F\cdot d\mathbf r\overset{(2)}{=}\oint_{\partial D}\tilde P\,du+\tilde Q\,dv\overset{(3)}{=}\iint_D(\tilde Q_u-\tilde P_v)\,du\,dv\overset{(4),\,\text{Lemma}}{=}\iint_D(\nabla\times\mathbf F)\cdot(\mathbf r_u\times\mathbf r_v)\,du\,dv\overset{(1)}{=}\iint_S(\nabla\times\mathbf F)\cdot\mathbf n\,dS .\]
+   <p>This proves Stokes' Theorem for a single smooth parametrised patch. Notice where each hypothesis was used: Green in the parameter domain; \(C^2\) for \(\mathbf r_{uv}=\mathbf r_{vu}\); continuity of \(J\) for the chain rule; and the orientation convention for \(\mathbf n\,dS=(\mathbf r_u\times\mathbf r_v)\,du\,dv\).</p></div>
+
+   <h4>Step 7 — surfaces made of several patches: cancellation</h4>
+   <div class="step"><p>A general piecewise-smooth surface (a cube with its top removed, a hemisphere covered by two charts) is a union of patches \(S_1,\dots,S_m\) with consistently oriented normals, meeting along edges. Apply Step 6 to each patch and add. The surface integrals add up to \(\iint_S\). For the boundary integrals: an interior edge \(\sigma\) is shared by two patches. Because their normals agree in orientation (the surface is oriented) and they lie on opposite sides of \(\sigma\), the right-hand rule makes them traverse \(\sigma\) in <em>opposite</em> directions — just as two adjacent squares did in Green's proof. So \(\int_\sigma+\int_{-\sigma}=0\), and only the outer edge \(C\) survives:</p>
+   \[\sum_k\oint_{\partial S_k}\mathbf F\cdot d\mathbf r=\oint_C\mathbf F\cdot d\mathbf r .\]
+   <p>Hence the theorem holds for \(S\). Even a single chart like the hemisphere in spherical coordinates uses this silently: the seam \(\theta=0\equiv2\pi\) is traversed twice in opposite directions and cancels, and the pole \(\varphi=0\) is a degenerate edge of zero length.</p>
+   <p class="qed">∎</p></div>
+  </div>
+
+  <h3 style="margin-top:36px">Solved examples</h3>
+  <div class="ex">
+   <h4>Example 1 — hemisphere, \(\mathbf F=(-y,\,x,\,z)\)</h4>
+   <p>\(\nabla\times\mathbf F=(\partial_y z-\partial_z x,\ \partial_z(-y)-\partial_x z,\ \partial_x x-\partial_y(-y))=(0,0,2)\).</p>
+   <p><b>Line integral.</b> \(C\): \((\cos t,\sin t,0)\), anticlockwise from above (induced by the upward/outward normal). \(\mathbf F=(-\sin t,\cos t,0)\), \(\mathbf r'=(-\sin t,\cos t,0)\), dot product 1, so \(\oint_C=2\pi\).</p>
+   <p><b>Surface integral.</b> From 1.6 with \(a=1\): \(\mathbf r_\varphi\times\mathbf r_\theta=\sin\varphi\,(\sin\varphi\cos\theta,\sin\varphi\sin\theta,\cos\varphi)\). So \((0,0,2)\cdot(\mathbf r_\varphi\times\mathbf r_\theta)=2\sin\varphi\cos\varphi\) and</p>
+   \[\int_0^{2\pi}\!\!\int_0^{\pi/2}2\sin\varphi\cos\varphi\,d\varphi\,d\theta=2\pi\Big[\sin^2\varphi\Big]_0^{\pi/2}=2\pi\approx6.2832 .\quad\checkmark\]
+  </div>
+  <div class="ex">
+   <h4>Example 2 — paraboloid cap, \(\mathbf F=(z,\,x,\,y)\)</h4>
+   <p>\(\nabla\times\mathbf F=(\partial_y y-\partial_z x,\ \partial_z z-\partial_x y,\ \partial_x x-\partial_y z)=(1,1,1)\).</p>
+   <p><b>Line integral.</b> \(C\): \((\cos t,\sin t,0)\). \(\mathbf F=(0,\cos t,\sin t)\), \(\mathbf r'=(-\sin t,\cos t,0)\), dot \(=\cos^2t\). \(\int_0^{2\pi}\cos^2t\,dt=\pi\).</p>
+   <p><b>Surface integral.</b> \(z=g(x,y)=1-x^2-y^2\), upward \(\mathbf N=(-g_x,-g_y,1)=(2x,2y,1)\). \((1,1,1)\cdot\mathbf N=2x+2y+1\). Over the unit disk the odd terms \(2x,2y\) integrate to 0 by symmetry, leaving \(\iint_D1\,dA=\pi\approx3.1416\). ✓ (Lab: paraboloid + "(z, x, y)". Now switch to the disk or hemisphere: still π.)</p>
+  </div>
+  <div class="ex">
+   <h4>Example 3 — use the surface to do a hard line integral</h4>
+   <p>\(\oint_C(-y^2)\,dx+x\,dy+z^2\,dz\), where \(C\) is where the plane \(y+z=2\) cuts the cylinder \(x^2+y^2=1\), anticlockwise seen from above.</p>
+   <p>\(\nabla\times\mathbf F=(0-0,\ 0-0,\ 1-(-2y))=(0,0,1+2y)\). Take \(S\) = the elliptical piece of the plane, \(z=2-y\) over the unit disk, with upward \(\mathbf N=(0,1,1)\). Then \((\nabla\times\mathbf F)\cdot\mathbf N=1+2y\), and in polar coordinates</p>
+   \[\int_0^{2\pi}\!\!\int_0^1(1+2r\sin\theta)\,r\,dr\,d\theta=\int_0^{2\pi}\Big(\tfrac12+\tfrac23\sin\theta\Big)d\theta=\pi .\]
+   <p><b>Check directly.</b> \(\mathbf r=(\cos t,\sin t,2-\sin t)\), \(\mathbf r'=(-\sin t,\cos t,-\cos t)\). \(\mathbf F\cdot\mathbf r'=\sin^3t+\cos^2t-(2-\sin t)^2\cos t\). Over a period \(\int\sin^3t=0\), \(\int\cos^2t=\pi\), and \(\int(2-\sin t)^2\cos t\,dt=\big[-\tfrac13(2-\sin t)^3\big]_0^{2\pi}=0\). Total \(\pi\) ✓.</p>
+  </div>
+  <div class="ex">
+   <h4>Example 4 — a gradient field</h4>
+   <p>\(\mathbf F=\nabla(xyz)=(yz,xz,xy)\). \(\nabla\times\mathbf F=(x-x,\ y-y,\ z-z)=\mathbf 0\). So the circulation round <em>any</em> closed curve — for instance the wavy rim of the saddle in the lab — is exactly 0. Directly: \(\oint\nabla f\cdot d\mathbf r=f(\text{end})-f(\text{start})=0\) since the curve is closed.</p>
+  </div>
+ </div></div>
+</section>
+<!-- ======================= GAUSS ======================= -->
+<section class="chap" id="gauss">
+ <div class="chap-head band"><div class="wrap">
+  <div class="num">Chapter 4</div>
+  <h2>The Divergence Theorem (Gauss's Theorem)</h2>
+  <p>What flows out through a closed surface is exactly what is produced inside it.</p>
+ </div></div>
+ <div class="band"><div class="wrap">
+  <div class="thm">
+   <b class="ui">Theorem (Gauss–Ostrogradsky)</b>
+   Let \(E\) be a bounded solid region whose boundary \(S=\partial E\) is a piecewise-smooth closed surface, oriented by the outward unit normal \(\mathbf n\). If the components of \(\mathbf F\) have continuous first partial derivatives on an open region containing \(E\), then
+   \[\iint_S\mathbf F\cdot\mathbf n\,dS=\iiint_E\nabla\cdot\mathbf F\,dV .\]
+  </div>
+  <div class="grid2">
+   <div>
+    <h4>What each term represents</h4>
+    <dl class="sym">
+     <dt>\(\iint_S\mathbf F\cdot\mathbf n\,dS\)</dt><dd>outward flux: the net amount of fluid leaving \(E\) per unit time through its skin (1.7). Often drawn with a circle through the double integral sign (∯) to stress that \(S\) is closed.</dd>
+     <dt>\(\mathbf n\)</dt><dd>the <em>outward</em> unit normal. With inward normals the left side changes sign and the theorem would need a minus sign.</dd>
+     <dt>\(\nabla\cdot\mathbf F\)</dt><dd>divergence: source strength per unit volume (1.4).</dd>
+     <dt>\(dV\)</dt><dd>the volume element \(dx\,dy\,dz\).</dd>
+     <dt>\(E\)</dt><dd>the solid; \(\mathbf F\) must be smooth at <em>every</em> point of it, including deep inside.</dd>
+    </dl>
+    <h4>Why it should be true</h4>
+    <p>Fluid is conserved. If nothing is created or destroyed inside \(E\) (divergence 0), whatever flows in must flow out: net flux 0. If there are taps (positive divergence) inside, the surplus has to leave through the surface. Precisely: by 1.4, a tiny box's outward flux is \((\nabla\cdot\mathbf F)\,\Delta V\). Stack boxes to fill \(E\); flux through every shared internal wall is counted once outward for each neighbour, with opposite normals, and cancels. Only the outer skin remains.</p>
+   </div>
+   <div>
+    <h4>Relation to the other two</h4>
+    <p>Green's flux form \(\oint_C\mathbf F\cdot\mathbf n\,ds=\iint_D\nabla\cdot\mathbf F\,dA\) is the 2-D version. Stokes pairs a surface with its boundary <em>curve</em>; Gauss pairs a solid with its boundary <em>surface</em>. A closed surface has no boundary curve, which is why the flux of a curl through a closed surface is 0 (from Stokes: \(\oint_{\varnothing}=0\); from Gauss: \(\iiint\nabla\cdot(\nabla\times\mathbf F)=0\)). Two routes, same answer.</p>
+    <h4>Divergence as a limit</h4>
+    <p>Shrink \(E\) to a point \(\mathbf p\). Since \(\nabla\cdot\mathbf F\) is continuous, \(\iiint_E\nabla\cdot\mathbf F\,dV\approx\nabla\cdot\mathbf F(\mathbf p)\,\text{vol}(E)\), so</p>
+    \[\nabla\cdot\mathbf F(\mathbf p)=\lim_{E\to\mathbf p}\frac{1}{\text{vol}(E)}\iint_{\partial E}\mathbf F\cdot\mathbf n\,dS .\]
+    <p>This coordinate-free formula is the honest meaning of divergence. In the lab, use the "size" slider to watch flux ÷ volume settle on the divergence at the centre.</p>
+   </div>
+  </div>
+
+  <h3 style="margin-top:28px">The Gauss lab</h3>
+  <p>The closed surface is coloured by \(\mathbf F\cdot\mathbf n\): red where flow leaves, blue where it enters. Purple arrows are outward normals; dots inside show divergence (red sources, blue sinks). The two numbers are computed independently: one only from the surface, one only from the inside.</p>
+  <div class="lab tall">
+   <div class="fig"><canvas id="dl" aria-label="3D divergence lab: closed surface coloured by flux, normals, interior divergence" style="touch-action:none"></canvas><div class="hint">Drag to rotate</div></div>
+   <div class="ctl">
+    <label>Closed surface S = ∂E<select id="dls">
+     <option value="sphere">Sphere</option>
+     <option value="cube">Cube</option>
+     <option value="cyl">Cylinder with caps</option>
+     <option value="ell">Ellipsoid</option>
+     <option value="blob">Lumpy blob</option>
+    </select></label>
+    <label>Vector field F<select id="dlf">
+     <option value="x|y|z">(x, y, z)  div 3</option>
+     <option value="x^2|y^2|z^2">(x², y², z²)  div 2(x + y + z)</option>
+     <option value="-y|x|0">(−y, x, 0)  div 0</option>
+     <option value="x^3|y^3|z^3">(x³, y³, z³)  div 3(x² + y² + z²)</option>
+     <option value="x*z|y^2|-z">(xz, y², −z)  div z + 2y − 1</option>
+     <option value="point">Point charge r/|r|³  (singular at 0)</option>
+     <option value="custom">Custom…</option>
+    </select></label>
+    <div class="row" id="dlc" hidden>
+     <label style="flex:1">P<input type="text" id="dlP" value="x*y"></label>
+     <label style="flex:1">Q<input type="text" id="dlQ" value="y*z"></label>
+     <label style="flex:1">R<input type="text" id="dlR" value="z*x"></label>
+     <div class="err" id="dle"></div>
+    </div>
+    <label><span>Size (scale) = <output id="dlkv">1.00</output></span><input type="range" id="dlk" min="0.05" max="1.2" step="0.01" value="1"></label>
+    <label><span>Move centre along x = <output id="dlxv">0.00</output></span><input type="range" id="dlx" min="-1.5" max="1.5" step="0.01" value="0"></label>
+    <div class="row">
+     <button id="dlzi" aria-label="Zoom in">+</button><button id="dlzo" aria-label="Zoom out">−</button>
+     <label class="chk"><input type="checkbox" id="dln" checked>normals</label>
+     <label class="chk"><input type="checkbox" id="dld" checked>divergence inside</label>
+     <label class="chk"><input type="checkbox" id="dlfa">field arrows</label>
+    </div>
+    <div class="nums" id="dlo"></div>
+    <div class="msg" id="dlm"></div>
+    <div class="key"><span><i style="background:var(--pos)"></i>out / source</span><span><i style="background:var(--neg)"></i>in / sink</span><span><i style="background:var(--nrm)"></i>outward n</span><span><i style="background:var(--fld)"></i>F</span></div>
+   </div>
+  </div>
+
+  <h3 style="margin-top:36px">Complete proof</h3>
+  <p>Write \(\mathbf F=P\mathbf i+Q\mathbf j+R\mathbf k\). Then \(\nabla\cdot\mathbf F=P_x+Q_y+R_z\) and \(\mathbf F\cdot\mathbf n=Pn_1+Qn_2+Rn_3\), so the theorem is the sum of three independent statements:</p>
+  \[\iint_S P\,n_1\,dS=\iiint_E P_x\,dV,\qquad \iint_S Q\,n_2\,dS=\iiint_E Q_y\,dV,\qquad \iint_S R\,n_3\,dS=\iiint_E R_z\,dV .\]
+  <p>We prove the third; the other two are the same argument with the axes renamed.</p>
+  <div class="proof">
+   <h4>Part A — a box</h4>
+   <div class="step"><p>Let \(E=[a_1,b_1]\times[a_2,b_2]\times[a_3,b_3]\) and \(D=[a_1,b_1]\times[a_2,b_2]\). Integrate in \(z\) first (Fubini) and use the FTC:</p>
+   \[\iiint_E R_z\,dV=\iint_D\Big(\int_{a_3}^{b_3}\frac{\partial R}{\partial z}\,dz\Big)dA=\iint_D\big[R(x,y,b_3)-R(x,y,a_3)\big]\,dA .\]</div>
+   <div class="step"><p>The box has six faces. Top \(z=b_3\): outward \(\mathbf n=\mathbf k\), \(n_3=1\), contributes \(\iint_DR(x,y,b_3)\,dA\). Bottom \(z=a_3\): \(\mathbf n=-\mathbf k\), \(n_3=-1\), contributes \(-\iint_DR(x,y,a_3)\,dA\). The four side faces have \(\mathbf n=\pm\mathbf i\) or \(\pm\mathbf j\), so \(n_3=0\) and they contribute nothing. The sum equals Step 1. The box case is the FTC applied along every vertical line.</p></div>
+
+   <h4>Part B — solids between two graphs</h4>
+   <div class="step"><p>Call \(E\) <b>type 1</b> if \(E=\{(x,y,z):(x,y)\in D,\ u_1(x,y)\le z\le u_2(x,y)\}\), with \(D\) the shadow of \(E\) on the \(xy\)-plane. As before,</p>
+   \[\iiint_E R_z\,dV=\iint_D\big[R(x,y,u_2(x,y))-R(x,y,u_1(x,y))\big]\,dA .\]</div>
+   <div class="step"><p><b>Top surface</b> \(S_2\): \(\mathbf r(x,y)=(x,y,u_2(x,y))\). From 1.6, \(\mathbf r_x\times\mathbf r_y=\big(-\tfrac{\partial u_2}{\partial x},-\tfrac{\partial u_2}{\partial y},1\big)\), which points up — outward for the top. So \(\mathbf n\,dS=(\,\cdot\,,\,\cdot\,,1)\,dA\) and</p>
+   \[\iint_{S_2}R\,n_3\,dS=\iint_D R(x,y,u_2(x,y))\cdot1\,dA .\]</div>
+   <div class="step"><p><b>Bottom surface</b> \(S_1\): \(\mathbf r=(x,y,u_1)\) gives \(\big(-\tfrac{\partial u_1}{\partial x},-\tfrac{\partial u_1}{\partial y},1\big)\), pointing up — but up is <em>into</em> \(E\) on the bottom. Outward is the negative: \(\mathbf n\,dS=\big(\tfrac{\partial u_1}{\partial x},\tfrac{\partial u_1}{\partial y},-1\big)dA\). Hence \(\iint_{S_1}R\,n_3\,dS=-\iint_DR(x,y,u_1(x,y))\,dA\).</p></div>
+   <div class="step"><p><b>Side wall</b> \(S_3\) (vertical, above the boundary curve of \(D\); possibly absent): it is made of vertical lines, so its normal is horizontal and \(n_3=0\). Contribution 0.</p></div>
+   <div class="step"><p>Adding, \(\iint_{S}R\,n_3\,dS=\iint_D[R(x,y,u_2)-R(x,y,u_1)]\,dA=\iiint_ER_z\,dV\). Identical reasoning for <b>type 2</b> solids (\(x\) between two graphs over the \(yz\)-plane) gives the \(P\) statement, and for <b>type 3</b> solids (\(y\) between two graphs) the \(Q\) statement. A solid that is of all three types — balls, boxes, ellipsoids, cylinders, any convex solid — satisfies the full theorem by adding the three.</p></div>
+
+   <h4>Part C — general solids: cutting and cancelling</h4>
+   <div class="step"><p>Cut \(E\) by planes into finitely many pieces \(E_1,\dots,E_m\), each of all three types (or, for the limiting argument, into small boxes). Apply Part B to each and add:</p>
+   \[\sum_k\iint_{\partial E_k}\mathbf F\cdot\mathbf n_k\,dS=\sum_k\iiint_{E_k}\nabla\cdot\mathbf F\,dV=\iiint_E\nabla\cdot\mathbf F\,dV ,\]
+   <p>the last step because the pieces overlap only in walls of zero volume.</p></div>
+   <div class="step"><p><b>Why internal faces cancel.</b> A cut wall \(W\) between \(E_j\) and \(E_k\) appears in both \(\partial E_j\) and \(\partial E_k\). The outward normal of \(E_j\) on \(W\) points into \(E_k\), and vice versa, so \(\mathbf n_k=-\mathbf n_j\) on \(W\) and \(\iint_W\mathbf F\cdot\mathbf n_j\,dS+\iint_W\mathbf F\cdot\mathbf n_k\,dS=0\). Whatever leaves one piece enters its neighbour. After cancellation only the outer skin \(S=\partial E\), with outward normals, remains:</p>
+   \[\iint_S\mathbf F\cdot\mathbf n\,dS=\iiint_E\nabla\cdot\mathbf F\,dV .\]
+   <p class="qed">∎</p></div>
+  </div>
+
+  <h3 style="margin-top:36px">Solved examples</h3>
+  <div class="ex">
+   <h4>Example 1 — radial field on a sphere of radius \(a\)</h4>
+   <p>\(\mathbf F=(x,y,z)\). On the sphere \(\mathbf n=\mathbf r/a\), so \(\mathbf F\cdot\mathbf n=\mathbf r\cdot\mathbf r/a=a\). Flux \(=a\cdot4\pi a^2=4\pi a^3\). Inside: \(\nabla\cdot\mathbf F=3\), so \(\iiint 3\,dV=3\cdot\tfrac43\pi a^3=4\pi a^3\). ✓ For \(a=1\): \(12.566\).</p>
+  </div>
+  <div class="ex">
+   <h4>Example 2 — every face of a cube</h4>
+   <p>\(\mathbf F=(x^2,y^2,z^2)\), \(E=[0,1]^3\). <b>Flux face by face:</b> \(x=1\): \(\mathbf n=\mathbf i\), \(\mathbf F\cdot\mathbf n=x^2=1\), area 1 \(\Rightarrow1\). \(x=0\): \(\mathbf n=-\mathbf i\), \(\mathbf F\cdot\mathbf n=-x^2=0\Rightarrow0\). The \(y\) and \(z\) pairs likewise give \(1+0\) each. Total 3.</p>
+   <p><b>Volume:</b> \(\nabla\cdot\mathbf F=2x+2y+2z\). \(\iiint_{[0,1]^3}2x\,dV=2\cdot\tfrac12=1\), and the same for \(y,z\). Total 3. ✓</p>
+  </div>
+  <div class="ex">
+   <h4>Example 3 — a surface integral you could not do directly</h4>
+   <p>\(\mathbf F=\big(xy,\ y^2+e^{xz^2},\ \sin(xy)\big)\), \(E\) bounded by \(z=1-x^2\), \(z=0\), \(y=0\), \(y+z=2\). Four curved/flat faces and nasty components. But \(\nabla\cdot\mathbf F=y+2y+0=3y\):</p>
+   \[\int_{-1}^{1}\!\int_0^{1-x^2}\!\!\int_0^{2-z}3y\,dy\,dz\,dx=\int_{-1}^{1}\!\int_0^{1-x^2}\tfrac32(2-z)^2\,dz\,dx=\int_{-1}^{1}\tfrac12\big[8-(1+x^2)^3\big]dx .\]
+   <p>Expanding \((1+x^2)^3=1+3x^2+3x^4+x^6\) and using evenness: \(\int_0^1\big[7-3x^2-3x^4-x^6\big]dx=7-1-\tfrac35-\tfrac17=\tfrac{184}{35}\approx5.257\).</p>
+  </div>
+  <div class="ex">
+   <h4>Example 4 — Gauss's law and a broken hypothesis</h4>
+   <p>\(\mathbf F=\dfrac{\mathbf r}{|\mathbf r|^3}\) (the field of a point charge). With \(\rho=|\mathbf r|\), \(\partial_x(x\rho^{-3})=\rho^{-3}-3x^2\rho^{-5}\); summing over \(x,y,z\): \(\nabla\cdot\mathbf F=3\rho^{-3}-3\rho^2\rho^{-5}=0\) for \(\mathbf r\neq\mathbf 0\).</p>
+   <p>On a sphere of radius \(a\) about the origin, \(\mathbf F\cdot\mathbf n=a/a^3=1/a^2\), so the flux is \(4\pi a^2/a^2=4\pi\), not 0. The theorem does not apply because \(\mathbf F\) blows up at the origin, inside \(E\). It <em>does</em> apply to the shell between a tiny sphere \(S_\varepsilon\) and any surface \(S\) enclosing the origin: there \(\nabla\cdot\mathbf F=0\), so \(\iint_S\mathbf F\cdot\mathbf n\,dS-\iint_{S_\varepsilon}\mathbf F\cdot\mathbf n\,dS=0\) (the inner sphere's outward-from-shell normal points toward the origin). Hence the flux through <em>every</em> closed surface around the charge is \(4\pi\), and 0 for surfaces that do not enclose it. Try it in the lab: "Point charge", then slide the centre until the origin leaves the solid.</p>
+  </div>
+ </div></div>
+</section>
+
+<!-- ======================= UNITY ======================= -->
+<section class="chap" id="unity">
+ <div class="chap-head band"><div class="wrap">
+  <div class="num">Chapter 5</div>
+  <h2>One theorem in four dimensions of disguise</h2>
+  <p>Every result on this page has the same shape: a derivative integrated over a region equals the original integrated over the region's oriented boundary.</p>
+ </div></div>
+ <div class="band"><div class="wrap">
+  <div class="scroll">
+  <table class="stack">
+   <thead><tr><th>Theorem</th><th>Region Ω</th><th>Boundary ∂Ω</th><th>Derivative</th><th>Statement</th></tr></thead>
+   <tbody>
+    <tr><td>Fundamental Theorem of Calculus</td><td>interval \([a,b]\)</td><td>two points, \(+b,\,-a\)</td><td>\(f'\)</td><td>\(\int_a^bf'\,dx=f(b)-f(a)\)</td></tr>
+    <tr><td>Gradient theorem</td><td>curve \(C\) from \(A\) to \(B\)</td><td>\(+B,\,-A\)</td><td>\(\nabla f\)</td><td>\(\int_C\nabla f\cdot d\mathbf r=f(B)-f(A)\)</td></tr>
+    <tr><td>Green</td><td>plane region \(D\)</td><td>closed curve, region on the left</td><td>scalar curl \(Q_x-P_y\)</td><td>\(\oint_{\partial D}\mathbf F\cdot d\mathbf r=\iint_D(Q_x-P_y)\,dA\)</td></tr>
+    <tr><td>Stokes</td><td>oriented surface \(S\)</td><td>closed curve, right-hand rule</td><td>curl \(\nabla\times\mathbf F\)</td><td>\(\oint_{\partial S}\mathbf F\cdot d\mathbf r=\iint_S(\nabla\times\mathbf F)\cdot\mathbf n\,dS\)</td></tr>
+    <tr><td>Divergence (Gauss)</td><td>solid \(E\)</td><td>closed surface, outward normal</td><td>divergence \(\nabla\cdot\mathbf F\)</td><td>\(\iint_{\partial E}\mathbf F\cdot\mathbf n\,dS=\iiint_E\nabla\cdot\mathbf F\,dV\)</td></tr>
+   </tbody>
+  </table>
+  </div>
+  <div class="grid2" style="margin-top:24px">
+   <div>
+    <h4>The general Stokes theorem</h4>
+    <p>In the language of differential forms all five lines are one statement: for an oriented \(k\)-dimensional region \(\Omega\) and a \((k-1)\)-form \(\omega\),</p>
+    \[\int_{\partial\Omega}\omega=\int_{\Omega}d\omega .\]
+    <p>The exterior derivative \(d\) becomes gradient, curl or divergence depending on the dimension, and \(d(d\omega)=0\) is the single fact behind \(\nabla\times\nabla f=\mathbf 0\) and \(\nabla\cdot(\nabla\times\mathbf F)=0\). Correspondingly "the boundary of a boundary is empty": \(\partial(\partial\Omega)=\varnothing\) — a closed surface has no rim, a closed curve has no endpoints.</p>
+    <h4>The proof pattern you have now seen three times</h4>
+    <p>(1) Prove it for the simplest shape (rectangle, patch, box) using the one-variable FTC along lines. (2) Extend to regions between graphs. (3) Cut a general region into such pieces; internal boundaries are traversed twice with opposite orientations and cancel; only the true boundary survives.</p>
+   </div>
+   <div>
+    <h4>Checklist before you use a theorem</h4>
+    <p>☐ Is the region bounded, and is its boundary what you think it is (holes? missing caps?)<br>
+    ☐ Is the field differentiable at <em>every</em> point of the region (no division by zero inside)?<br>
+    ☐ Is the boundary oriented correctly — region on the left / right-hand rule / outward normal?<br>
+    ☐ For Stokes: is your normal from \(\mathbf r_u\times\mathbf r_v\) pointing the way you claimed?<br>
+    ☐ Would a <em>different</em> surface with the same boundary (Stokes) or closing the surface with a lid (Gauss) make the integral easier?</p>
+    <h4>Ways to study with the labs</h4>
+    <p>Before you press a control, predict the sign and rough size of both numbers. Good experiments: in the Green lab, drag a region across a field with non-uniform curl and watch the circulation change while the boundary shape stays fixed; in the Stokes lab, keep the field and change only the surface (same rim → same number); flip the orientation; in the Gauss lab, shrink the size towards 0 and compare flux ÷ volume with the divergence at the centre; move the point charge out of the solid.</p>
+   </div>
+  </div>
+ </div></div>
+</section>
+<footer class="band"><div class="wrap note">All numbers in the labs are computed live in your browser: boundary integrals by fine polygonal/Gauss–Legendre quadrature, area/surface/volume integrals on independent grids, derivatives by central differences. Differences of order 10⁻⁴ or smaller are numerical error.</div></footer>
+<script>
+'use strict';
+{
+const $=id=>document.getElementById(id);
+const RM=matchMedia('(prefers-reduced-motion: reduce)').matches;
+const TAU=Math.PI*2;
+const COL={rgb:{}};
+function hex(h){h=h.replace('#','').trim();if(h.length===3)h=h.split('').map(c=>c+c).join('');const n=parseInt(h,16);return [n>>16&255,n>>8&255,n&255];}
+function readCols(){const s=getComputedStyle(document.documentElement);for(const k of ['bg','ink','muted','rule','panel','panel2','sun','sunink','pos','neg','fld','nrm','curl']){COL[k]=s.getPropertyValue('--'+k).trim()||'#888';COL.rgb[k]=hex(COL[k]);}}
+readCols();
+const rgba=(c,a)=>`rgba(${c[0]|0},${c[1]|0},${c[2]|0},${a})`;
+const mix=(a,b,t)=>[a[0]+(b[0]-a[0])*t,a[1]+(b[1]-a[1])*t,a[2]+(b[2]-a[2])*t];
+function dcol(v,base){v=Math.max(-1,Math.min(1,v||0));const n=base||COL.rgb.panel;return v>=0?mix(n,COL.rgb.pos,Math.sqrt(v)):mix(n,COL.rgb.neg,Math.sqrt(-v));}
+const fmt=(x,d=4)=>{if(!isFinite(x))return '—';if(Math.abs(x)<0.5*Math.pow(10,-d))x=0;return x.toFixed(d).replace('-','−');};
+const vfmt=(v,d=3)=>'('+v.map(x=>fmt(x,d)).join(', ')+')';
+function setNums(el,rows){el.textContent='';for(const [k,v,cls] of rows){const a=document.createElement('span');a.textContent=k;const b=document.createElement('b');b.textContent=v;if(cls)b.className=cls;el.append(a,b);}}
+
+/* ---------- animation / redraw scheduler ---------- */
+const anims=[];
+const visIO=new IntersectionObserver(es=>{for(const e of es)for(const a of anims)if(a.el===e.target){a.vis=e.isIntersecting;if(a.vis)a.dirty=true;}},{rootMargin:'120px'});
+function addAnim(el,fn,animated){const a={el,fn,animated:!!animated,vis:false,dirty:true};anims.push(a);visIO.observe(el);return a;}
+let lastT=performance.now();
+function loop(t){const dt=Math.min(0.05,(t-lastT)/1000);lastT=t;for(const a of anims){if(!a.vis)continue;if((a.animated&&!RM)||a.dirty){a.dirty=false;try{a.fn(RM?0:dt,t/1000);}catch(err){console.error(err);}}}requestAnimationFrame(loop);}
+requestAnimationFrame(loop);
+const onTheme=()=>{readCols();for(const a of anims){a.dirty=true;a.themeChanged&&a.themeChanged();}};
+new MutationObserver(onTheme).observe(document.documentElement,{attributes:true,attributeFilter:['data-theme','class','style']});
+matchMedia('(prefers-color-scheme: dark)').addEventListener('change',onTheme);
+
+/* ---------- canvas helpers ---------- */
+function cv(el,onFit){const ctx=el.getContext('2d');const o={el,ctx,W:1,H:1};let first=true;const fit=()=>{const r=el.getBoundingClientRect();if(r.width<2||r.height<2)return;const d=Math.min(devicePixelRatio||1,2);o.W=r.width;o.H=r.height;el.width=Math.round(r.width*d);el.height=Math.round(r.height*d);ctx.setTransform(d,0,0,d,0,0);if(!first&&onFit)onFit();};o.ro=new ResizeObserver(()=>{first=false;fit();});o.ro.observe(el);fit();return o;}
+function V2(c,x0,x1,y0,y1,pad){pad=pad||0;const s=Math.min((c.W-2*pad)/(x1-x0),(c.H-2*pad)/(y1-y0));const ox=c.W/2-(x0+x1)/2*s,oy=c.H/2+(y0+y1)/2*s;return {s,X:x=>ox+x*s,Y:y=>oy-y*s,ix:X=>(X-ox)/s,iy:Y=>(oy-Y)/s,x0:-ox/s,x1:(c.W-ox)/s,y0:(oy-c.H)/s,y1:oy/s};}
+function arr(ctx,x1,y1,x2,y2,col,w,hs){w=w||1.5;hs=hs||7;const dx=x2-x1,dy=y2-y1,L=Math.hypot(dx,dy);if(!(L>0.8))return;ctx.strokeStyle=col;ctx.fillStyle=col;ctx.lineWidth=w;const h=Math.min(hs,L*0.45),ux=dx/L,uy=dy/L;ctx.beginPath();ctx.moveTo(x1,y1);ctx.lineTo(x2-ux*h*0.7,y2-uy*h*0.7);ctx.stroke();ctx.beginPath();ctx.moveTo(x2,y2);ctx.lineTo(x2-ux*h-uy*h*0.42,y2-uy*h+ux*h*0.42);ctx.lineTo(x2-ux*h+uy*h*0.42,y2-uy*h-ux*h*0.42);ctx.closePath();ctx.fill();}
+function axes2(ctx,v){ctx.strokeStyle=COL.rule;ctx.lineWidth=1;ctx.beginPath();ctx.moveTo(v.X(v.x0),v.Y(0));ctx.lineTo(v.X(v.x1),v.Y(0));ctx.moveTo(v.X(0),v.Y(v.y0));ctx.lineTo(v.X(0),v.Y(v.y1));ctx.stroke();}
+function pctl(arr,p){const a=arr.filter(isFinite).sort((x,y)=>x-y);return a.length?a[Math.min(a.length-1,Math.floor(a.length*p))]:1;}
+function arrowField(ctx,v,F,n,col,alpha){const sp=(v.x1-v.x0)/n;const pts=[];for(let x=v.x0+sp/2;x<v.x1;x+=sp)for(let y=v.y0+sp/2;y<v.y1;y+=sp){const f=F(x,y);const L=Math.hypot(f[0],f[1]);if(isFinite(L)&&L>1e-12)pts.push([x,y,f[0]/L,f[1]/L,L]);}
+ const ref=pctl(pts.map(p=>p[4]),0.92)||1;ctx.globalAlpha=alpha==null?1:alpha;for(const p of pts){const k=Math.pow(Math.min(1,p[4]/ref),0.6);const len=sp*v.s*0.8*Math.max(0.18,k);const X=v.X(p[0]),Y=v.Y(p[1]);arr(ctx,X-p[2]*len/2,Y+p[3]*len/2,X+p[2]*len/2,Y-p[3]*len/2,col,1.3,6);}ctx.globalAlpha=1;}
+function heatImg(nx,ny,x0,x1,y0,y1,fn){const off=document.createElement('canvas');off.width=nx;off.height=ny;const oc=off.getContext('2d');const im=oc.createImageData(nx,ny);for(let j=0;j<ny;j++)for(let i=0;i<nx;i++){const x=x0+(i+.5)*(x1-x0)/nx,y=y1-(j+.5)*(y1-y0)/ny;const c=fn(x,y);const k=4*(j*nx+i);im.data[k]=c[0];im.data[k+1]=c[1];im.data[k+2]=c[2];im.data[k+3]=c[3]==null?255:c[3];}oc.putImageData(im,0,0);return {off,x0,x1,y0,y1};}
+function drawHeat(ctx,v,h){ctx.imageSmoothingEnabled=true;ctx.drawImage(h.off,v.X(h.x0),v.Y(h.y1),v.X(h.x1)-v.X(h.x0),v.Y(h.y0)-v.Y(h.y1));}
+function contours(ctx,g,nx,ny,x0,y0,dx,dy,levels,v,col){ctx.strokeStyle=col;ctx.lineWidth=1;ctx.beginPath();for(const lev of levels){for(let j=0;j<ny-1;j++)for(let i=0;i<nx-1;i++){const a=g[j*nx+i],b=g[j*nx+i+1],c=g[(j+1)*nx+i+1],d=g[(j+1)*nx+i];let n=0;const P=[0,0,0,0,0,0,0,0];const e=(v1,v2,i1,j1,i2,j2)=>{if((v1<lev)!==(v2<lev)){const t=(lev-v1)/(v2-v1);P[n++]=i1+(i2-i1)*t;P[n++]=j1+(j2-j1)*t;}};e(a,b,i,j,i+1,j);e(b,c,i+1,j,i+1,j+1);e(c,d,i+1,j+1,i,j+1);e(d,a,i,j+1,i,j);for(let k=0;k+3<n;k+=4){ctx.moveTo(v.X(x0+P[k]*dx),v.Y(y0+P[k+1]*dy));ctx.lineTo(v.X(x0+P[k+2]*dx),v.Y(y0+P[k+3]*dy));}}}ctx.stroke();}
+
+/* ---------- safe expression compiler ---------- */
+const FN={sin:'Math.sin',cos:'Math.cos',tan:'Math.tan',exp:'Math.exp',log:'Math.log',ln:'Math.log',sqrt:'Math.sqrt',abs:'Math.abs',atan:'Math.atan',asin:'Math.asin',acos:'Math.acos',sinh:'Math.sinh',cosh:'Math.cosh',tanh:'Math.tanh'};
+function compile(src,vars){
+ const toks=[];let i=0;src=String(src);
+ while(i<src.length){const ch=src[i];if(/\s/.test(ch)){i++;continue;}
+  let m=/^(\d+\.?\d*|\.\d+)(e[+-]?\d+)?/i.exec(src.slice(i));if(m&&!(m[2]===undefined&&false)){toks.push({t:'n',v:m[0]});i+=m[0].length;continue;}
+  m=/^[A-Za-z_]\w*/.exec(src.slice(i));if(m){toks.push({t:'id',v:m[0]});i+=m[0].length;continue;}
+  if(src.startsWith('**',i)){toks.push({t:'op',v:'^'});i+=2;continue;}
+  if('+-*/^(),'.includes(ch)){toks.push({t:'op',v:ch});i++;continue;}
+  throw Error('Unexpected character "'+ch+'"');}
+ let p=0;const pk=()=>toks[p];const eat=v=>{const t=toks[p];if(!t||t.v!==v)throw Error('Expected "'+v+'"');p++;};
+ const isOp=(t,s)=>t&&t.t==='op'&&s.includes(t.v);
+ function expr(){let s=term();while(isOp(pk(),'+-')){const o=toks[p++].v;s='('+s+o+term()+')';}return s;}
+ function term(){let s=unary();for(;;){const t=pk();if(isOp(t,'*/')){p++;s='('+s+t.v+unary()+')';}else if(t&&(t.t==='n'||t.t==='id'||t.v==='(')){s='('+s+'*'+unary()+')';}else break;}return s;}
+ function unary(){const t=pk();if(isOp(t,'+-')){p++;const u=unary();return t.v==='-'?'(-'+u+')':u;}return power();}
+ function power(){const b=atom();if(isOp(pk(),'^')){p++;return 'Math.pow('+b+','+unary()+')';}return b;}
+ function atom(){const t=toks[p++];if(!t)throw Error('Expression ends too early');if(t.t==='n')return '('+t.v+')';if(t.v==='('){const s=expr();eat(')');return s;}
+  if(t.t==='id'){const v=t.v;if(vars.includes(v))return v;if(v==='pi')return 'Math.PI';if(v==='e')return 'Math.E';if(FN[v]){eat('(');const a=expr();eat(')');return FN[v]+'('+a+')';}if(['atan2','pow','min','max'].includes(v)){eat('(');const a=expr();eat(',');const b=expr();eat(')');return 'Math.'+v+'('+a+','+b+')';}throw Error('Unknown name "'+v+'" (use x, y'+(vars.includes('z')?', z':'')+', sin, cos, exp, sqrt, pi …)');}
+  throw Error('Unexpected "'+t.v+'"');}
+ if(!toks.length)throw Error('Empty expression');
+ const code=expr();if(p<toks.length)throw Error('Unexpected "'+toks[p].v+'"');
+ const f=new Function(...vars,'return '+code+';');const test=f(...vars.map((_,k)=>0.37+0.11*k));if(typeof test!=='number')throw Error('Not a number');return f;}
+function field2(spec){const [a,b]=spec.split('|');const P=compile(a,['x','y']),Q=compile(b,['x','y']);return (x,y)=>[P(x,y),Q(x,y)];}
+function field3(spec){if(spec==='point')return (x,y,z)=>{const r2=x*x+y*y+z*z;const r3=r2*Math.sqrt(r2);return [x/r3,y/r3,z/r3];};const [a,b,c]=spec.split('|');const P=compile(a,['x','y','z']),Q=compile(b,['x','y','z']),R=compile(c,['x','y','z']);return (x,y,z)=>[P(x,y,z),Q(x,y,z),R(x,y,z)];}
+const H=1e-4;
+const curl2=(F,x,y)=>(F(x+H,y)[1]-F(x-H,y)[1])/(2*H)-(F(x,y+H)[0]-F(x,y-H)[0])/(2*H);
+const div2=(F,x,y)=>(F(x+H,y)[0]-F(x-H,y)[0])/(2*H)+(F(x,y+H)[1]-F(x,y-H)[1])/(2*H);
+function curl3(F,x,y,z){const h=H;const Fxp=F(x+h,y,z),Fxm=F(x-h,y,z),Fyp=F(x,y+h,z),Fym=F(x,y-h,z),Fzp=F(x,y,z+h),Fzm=F(x,y,z-h);const d=(a,b)=>(a-b)/(2*h);return [d(Fyp[2],Fym[2])-d(Fzp[1],Fzm[1]),d(Fzp[0],Fzm[0])-d(Fxp[2],Fxm[2]),d(Fxp[1],Fxm[1])-d(Fyp[0],Fym[0])];}
+function div3(F,x,y,z){const h=H;return (F(x+h,y,z)[0]-F(x-h,y,z)[0]+F(x,y+h,z)[1]-F(x,y-h,z)[1]+F(x,y,z+h)[2]-F(x,y,z-h)[2])/(2*h);}
+const dot=(a,b)=>a[0]*b[0]+a[1]*b[1]+a[2]*b[2];
+const cross=(a,b)=>[a[1]*b[2]-a[2]*b[1],a[2]*b[0]-a[0]*b[2],a[0]*b[1]-a[1]*b[0]];
+const add=(a,b)=>[a[0]+b[0],a[1]+b[1],a[2]+b[2]];
+const sub=(a,b)=>[a[0]-b[0],a[1]-b[1],a[2]-b[2]];
+const mul=(a,k)=>[a[0]*k,a[1]*k,a[2]*k];
+const norm=a=>Math.hypot(a[0],a[1],a[2]);
+const unit=a=>{const L=norm(a)||1;return [a[0]/L,a[1]/L,a[2]/L];};
+// Gauss–Legendre 8 points on [-1,1]
+const GLx=[-0.9602898564975363,-0.7966664774136267,-0.5255324099163290,-0.1834346424956498,0.1834346424956498,0.5255324099163290,0.7966664774136267,0.9602898564975363];
+const GLw=[0.1012285362903763,0.2223810344533745,0.3137066458778873,0.3626837833783620,0.3626837833783620,0.3137066458778873,0.2223810344533745,0.1012285362903763];
+function gl(f,a,b){const m=(a+b)/2,h=(b-a)/2;let s=0;for(let k=0;k<8;k++)s+=GLw[k]*f(m+h*GLx[k]);return s*h;}
+function pip(poly,x,y){let ins=false;for(let i=0,j=poly.length-1;i<poly.length;j=i++){const a=poly[i],b=poly[j];if((a[1]>y)!==(b[1]>y)&&x<(b[0]-a[0])*(y-a[1])/(b[1]-a[1])+a[0])ins=!ins;}return ins;}
+function rng(seed){let s=seed>>>0;return ()=>{s=(s*1664525+1013904223)>>>0;return s/4294967296;};}
+function bindCustom(sel,box,ids,err,cb){const run=()=>{box.hidden=sel.value!=='custom';cb();};sel.addEventListener('change',run);for(const id of ids)$(id).addEventListener('input',()=>{if(sel.value==='custom')cb();});box.hidden=sel.value!=='custom';}
+function safe(fn,name){try{fn();}catch(e){console.error(name,e);}}
+/* ================= HERO: cancellation grid ================= */
+safe(()=>{
+ const el=$('hero');let A;const c=cv(el,()=>{if(A)A.dirty=true;});
+ const sizes=[7,10,5,14];let si=0,t=0;const CYC=8;
+ function cells(rows){const s=c.H/(rows+1.2);const cols=Math.floor(c.W/s);const ox=(c.W-cols*s)/2,oy=(c.H-rows*s)/2;const set=new Set();const list=[];
+  for(let j=0;j<rows;j++)for(let i=0;i<cols;i++){const cx=(ox+(i+.5)*s-c.W/2)/(Math.min(c.W*0.4,c.H*1.8)),cy=(oy+(j+.5)*s-c.H/2)/(c.H*0.47);const th=Math.atan2(cy,cx);const R=0.9+0.1*Math.cos(2*th+0.5)+0.07*Math.sin(3*th);if(Math.hypot(cx,cy)<R){set.add(i+','+j);list.push([i,j]);}}
+  return {s,ox,oy,set,list};}
+ let G=null,lastRows=-1,lastW=0;
+ A=addAnim(el,(dt)=>{t+=dt;if(t>CYC){t=0;si=(si+1)%sizes.length;}const rows=sizes[si];if(rows!==lastRows||c.W!==lastW){G=cells(rows);lastRows=rows;lastW=c.W;}
+  const ctx=c.ctx;ctx.clearRect(0,0,c.W,c.H);const ink=hex(COL.sunink);
+  const fade=RM?1:Math.max(0,Math.min(1,(t-2.6)/1.8));const stage=RM?3:(t<2.6?1:t<4.4?2:3);
+  const {s,ox,oy,set,list}=G;const ins=s*0.13,sh=s*0.16;
+  ctx.lineCap='round';
+  for(const [i,j] of list){const x0=ox+i*s,y0=oy+j*s;ctx.fillStyle=rgba(ink,0.06);ctx.fillRect(x0+1,y0+1,s-2,s-2);}
+  const dash=[Math.max(3,s*0.16),Math.max(3,s*0.11)];
+  for(const [i,j] of list){const x0=ox+i*s,y0=oy+j*s,x1=x0+s,y1=y0+s;
+   // anticlockwise on screen: bottom L->R, right B->T, top R->L, left T->B
+   const E=[[x0+sh,y1-ins,x1-sh,y1-ins,(i)+','+(j+1)],[x1-ins,y1-sh,x1-ins,y0+sh,(i+1)+','+j],[x1-sh,y0+ins,x0+sh,y0+ins,i+','+(j-1)],[x0+ins,y0+sh,x0+ins,y1-sh,(i-1)+','+j]];
+   for(const e of E){const interior=set.has(e[4]);const a=interior?(1-fade)*0.6:1;if(a<=0.01)continue;
+    ctx.strokeStyle=interior?rgba(ink,a):'#b8320b';ctx.lineWidth=interior?Math.max(1.2,s*0.035):Math.max(2.4,s*0.06);
+    ctx.setLineDash(dash);ctx.lineDashOffset=-t*s*0.9;ctx.beginPath();ctx.moveTo(e[0],e[1]);ctx.lineTo(e[2],e[3]);ctx.stroke();ctx.setLineDash([]);
+    const mx=e[0]+(e[2]-e[0])*0.62,my=e[1]+(e[3]-e[1])*0.62,L=Math.hypot(e[2]-e[0],e[3]-e[1]);const ux=(e[2]-e[0])/L,uy=(e[3]-e[1])/L;
+    arr(ctx,mx-ux*2,my-uy*2,mx+ux*3,my+uy*3,interior?rgba(ink,a):'#b8320b',1,Math.max(6,s*0.14));}}
+  ctx.font='600 14px "IBM Plex Sans",sans-serif';ctx.fillStyle=rgba(ink,1);
+  const msg=['','1 · every cell circulates anticlockwise','2 · shared edges run both ways and cancel','3 · only the boundary loop is left'][stage];
+  ctx.fillText(msg,8,22);
+ },true);
+},'hero');
+
+/* ================= W1: scalar and vector fields ================= */
+safe(()=>{
+ const ca=$('w1a'),cb=$('w1b');let A1,A2;const c1=cv(ca,()=>{img=null;if(A1)A1.dirty=true;}),c2=cv(cb,()=>{if(A2)A2.dirty=true;});
+ let f=compile($('w1f').value,['x','y']),F=field2($('w1v').value),img=null,grid=null;const R=3;
+ const out=$('w1o');let probe=null;
+ function build(v){const nx=110,ny=110;const g=new Float64Array(nx*ny);let mn=1e9,mx=-1e9;for(let j=0;j<ny;j++)for(let i=0;i<nx;i++){const x=v.x0+i*(v.x1-v.x0)/(nx-1),y=v.y0+j*(v.y1-v.y0)/(ny-1);const z=f(x,y);g[j*nx+i]=z;if(z<mn)mn=z;if(z>mx)mx=z;}
+  const mid=(mn+mx)/2,half=(mx-mn)/2||1;img=heatImg(140,140,v.x0,v.x1,v.y0,v.y1,(x,y)=>{const c=dcol((f(x,y)-mid)/half);return [c[0],c[1],c[2],255];});grid={g,nx,ny,mn,mx};}
+ A1=addAnim(ca,()=>{const v=V2(c1,-R,R,-R,R);if(!img)build(v);const ctx=c1.ctx;ctx.clearRect(0,0,c1.W,c1.H);drawHeat(ctx,v,img);const L=[];for(let k=1;k<10;k++)L.push(grid.mn+(grid.mx-grid.mn)*k/10);contours(ctx,grid.g,grid.nx,grid.ny,v.x0,v.y0,(v.x1-v.x0)/(grid.nx-1),(v.y1-v.y0)/(grid.ny-1),L,v,rgba(COL.rgb.ink,0.45));axes2(ctx,v);
+  if(probe&&probe.k===1){ctx.fillStyle=COL.ink;ctx.beginPath();ctx.arc(v.X(probe.x),v.Y(probe.y),4,0,TAU);ctx.fill();}
+  ctx.font='13px "IBM Plex Sans",sans-serif';ctx.fillStyle=COL.ink;ctx.fillText('scalar field f',8,18);});
+ A1.themeChanged=()=>{img=null;};
+ const N=260,P=[];const rnd=rng(7);
+ A2=addAnim(cb,(dt)=>{const v=V2(c2,-R,R,-R,R);const ctx=c2.ctx;ctx.clearRect(0,0,c2.W,c2.H);axes2(ctx,v);arrowField(ctx,v,F,11,COL.fld,0.85);
+  if(!P.length)for(let k=0;k<N;k++)P.push({x:v.x0+rnd()*(v.x1-v.x0),y:v.y0+rnd()*(v.y1-v.y0),a:rnd()*3});
+  let ref=0;for(let k=0;k<20;k++){const q=F(-R+k*0.3,0.7*R-k*0.25);ref=Math.max(ref,Math.hypot(q[0],q[1]));}ref=ref||1;
+  ctx.fillStyle=COL.pos;
+  for(const p of P){const q=F(p.x,p.y);let vx=q[0]/ref*1.1,vy=q[1]/ref*1.1;const sp=Math.hypot(vx,vy);if(sp>2.5){vx*=2.5/sp;vy*=2.5/sp;}p.x+=vx*dt;p.y+=vy*dt;p.a+=dt;
+   if(p.a>4||p.x<v.x0||p.x>v.x1||p.y<v.y0||p.y>v.y1||!isFinite(p.x)){p.x=v.x0+rnd()*(v.x1-v.x0);p.y=v.y0+rnd()*(v.y1-v.y0);p.a=0;}
+   ctx.globalAlpha=Math.min(1,p.a*2,(4-p.a)*2);ctx.beginPath();ctx.arc(v.X(p.x),v.Y(p.y),2.2,0,TAU);ctx.fill();}
+  ctx.globalAlpha=1;
+  if(probe&&probe.k===2){ctx.fillStyle=COL.ink;ctx.beginPath();ctx.arc(v.X(probe.x),v.Y(probe.y),4,0,TAU);ctx.fill();}
+  ctx.font='13px "IBM Plex Sans",sans-serif';ctx.fillStyle=COL.ink;ctx.fillText('vector field F',8,18);},true);
+ function show(x,y){const z=f(x,y),q=F(x,y);setNums(out,[['point (x, y)',vfmt([x,y],2)],['f(x, y)',fmt(z,4)],['F(x, y)',vfmt(q,3)],['|F|',fmt(Math.hypot(q[0],q[1]),3)]]);}
+ for(const [el,c,k] of [[ca,c1,1],[cb,c2,2]])el.addEventListener('pointermove',e=>{const r=el.getBoundingClientRect();const v=V2(c,-R,R,-R,R);const x=v.ix(e.clientX-r.left),y=v.iy(e.clientY-r.top);probe={x,y,k};show(x,y);A1.dirty=true;});
+ $('w1f').addEventListener('change',e=>{f=compile(e.target.value,['x','y']);img=null;A1.dirty=true;if(probe)show(probe.x,probe.y);});
+ $('w1v').addEventListener('change',e=>{F=field2(e.target.value);P.length=0;if(probe)show(probe.x,probe.y);});
+ show(1,2);
+},'w1');
+
+/* ================= W2: parametrised curve ================= */
+safe(()=>{
+ const el=$('w2');let A;const c=cv(el,()=>{if(A)A.dirty=true;});
+ const C={circle:t=>[Math.cos(t),Math.sin(t)],ellipse:t=>[1.6*Math.cos(t),Math.sin(t)],cardioid:t=>{const r=0.8*(1+Math.cos(t));return [r*Math.cos(t)-0.5,r*Math.sin(t)];},liss:t=>[1.4*Math.sin(2*t),Math.sin(3*t)],flower:t=>{const r=1.1+0.3*Math.cos(5*t);return [r*Math.cos(t),r*Math.sin(t)];}};
+ const st={c:'circle',t:0.785,play:false};const out=$('w2o');
+ A=addAnim(el,(dt)=>{if(st.play){st.t=(st.t+dt*0.8)%TAU;$('w2t').value=st.t;$('w2tv').textContent=st.t.toFixed(2);}
+  const v=V2(c,-2.1,2.1,-1.7,1.7,10),ctx=c.ctx;ctx.clearRect(0,0,c.W,c.H);axes2(ctx,v);const r=C[st.c];
+  ctx.strokeStyle=COL.ink;ctx.lineWidth=2;ctx.beginPath();for(let k=0;k<=600;k++){const p=r(k/600*TAU);k?ctx.lineTo(v.X(p[0]),v.Y(p[1])):ctx.moveTo(v.X(p[0]),v.Y(p[1]));}ctx.stroke();
+  // ticks showing direction of increasing t
+  for(let k=0;k<8;k++){const t0=k/8*TAU,p=r(t0),q=r(t0+0.02);arr(ctx,v.X(p[0]),v.Y(p[1]),v.X(q[0]),v.Y(q[1]),COL.muted,1,7);}
+  const t=st.t,p=r(t),h=1e-5,a=r(t+h),b=r(t-h),d=[(a[0]-b[0])/(2*h),(a[1]-b[1])/(2*h)],sp=Math.hypot(d[0],d[1]);const T=[d[0]/sp,d[1]/sp],n=[T[1],-T[0]];
+  if($('w2p').checked)arr(ctx,v.X(0),v.Y(0),v.X(p[0]),v.Y(p[1]),COL.ink,1.8,9);
+  if($('w2v').checked)arr(ctx,v.X(p[0]),v.Y(p[1]),v.X(p[0]+d[0]*0.5),v.Y(p[1]+d[1]*0.5),COL.pos,2.5,10);
+  if($('w2n').checked){arr(ctx,v.X(p[0]),v.Y(p[1]),v.X(p[0]+T[0]*0.5),v.Y(p[1]+T[1]*0.5),COL.pos,2,8);arr(ctx,v.X(p[0]),v.Y(p[1]),v.X(p[0]+n[0]*0.5),v.Y(p[1]+n[1]*0.5),COL.nrm,2,8);}
+  ctx.fillStyle=COL.pos;ctx.beginPath();ctx.arc(v.X(p[0]),v.Y(p[1]),5,0,TAU);ctx.fill();
+  ctx.font='13px "IBM Plex Sans",sans-serif';ctx.fillStyle=COL.muted;ctx.fillText('grey ticks: direction of increasing t · vectors drawn at half length',8,c.H-10);
+  setNums(out,[['t',fmt(t,3)],['r(t)',vfmt(p,3)],["r′(t)",vfmt(d,3)],["speed |r′(t)|",fmt(sp,3)],['unit tangent T',vfmt(T,3)],['normal n = (y′, −x′)/|r′|',vfmt(n,3)]]);},true);
+ $('w2c').addEventListener('change',e=>{st.c=e.target.value;A.dirty=true;});
+ $('w2t').addEventListener('input',e=>{st.t=+e.target.value;$('w2tv').textContent=st.t.toFixed(2);A.dirty=true;});
+ for(const id of ['w2p','w2v','w2n'])$(id).addEventListener('change',()=>A.dirty=true);
+ $('w2play').addEventListener('click',e=>{st.play=!st.play;e.target.textContent=st.play?'Pause':'Play';e.target.classList.toggle('on',st.play);});
+},'w2');
+
+/* ================= W3: partial derivatives / gradient ================= */
+safe(()=>{
+ const ea=$('w3a'),eb=$('w3b');let A;const ca=cv(ea,()=>{img=null;if(A)A.dirty=true;}),cb=cv(eb,()=>{if(A)A.dirty=true;});
+ let f=compile($('w3f').value,['x','y']),img=null,grid=null;const R=3;const pt={a:1,b:0.3};const out=$('w3o');
+ A=addAnim(ea,()=>{const v=V2(ca,-R,R,-R,R),ctx=ca.ctx;ctx.clearRect(0,0,ca.W,ca.H);
+  if(!img){const nx=100;const g=new Float64Array(nx*nx);let mn=1e9,mx=-1e9;for(let j=0;j<nx;j++)for(let i=0;i<nx;i++){const z=f(v.x0+i*(v.x1-v.x0)/(nx-1),v.y0+j*(v.y1-v.y0)/(nx-1));g[j*nx+i]=z;mn=Math.min(mn,z);mx=Math.max(mx,z);}grid={g,nx,mn,mx};const mid=(mn+mx)/2,hf=(mx-mn)/2||1;img=heatImg(130,130,v.x0,v.x1,v.y0,v.y1,(x,y)=>{const q=dcol((f(x,y)-mid)/hf);return [q[0],q[1],q[2],255];});}
+  drawHeat(ctx,v,img);const L=[];for(let k=1;k<12;k++)L.push(grid.mn+(grid.mx-grid.mn)*k/12);contours(ctx,grid.g,grid.nx,grid.nx,v.x0,v.y0,(v.x1-v.x0)/(grid.nx-1),(v.y1-v.y0)/(grid.nx-1),L,v,rgba(COL.rgb.ink,0.35));
+  const {a,b}=pt;ctx.lineWidth=2;ctx.strokeStyle=COL.pos;ctx.beginPath();ctx.moveTo(v.X(v.x0),v.Y(b));ctx.lineTo(v.X(v.x1),v.Y(b));ctx.stroke();ctx.strokeStyle=COL.neg;ctx.beginPath();ctx.moveTo(v.X(a),v.Y(v.y0));ctx.lineTo(v.X(a),v.Y(v.y1));ctx.stroke();
+  const h=1e-5,fx=(f(a+h,b)-f(a-h,b))/(2*h),fy=(f(a,b+h)-f(a,b-h))/(2*h),gl=Math.hypot(fx,fy);const k=gl>0?Math.min(1.4,gl*0.6)/gl:0;
+  arr(ctx,v.X(a),v.Y(b),v.X(a+fx*k),v.Y(b+fy*k),COL.ink,2.6,11);
+  ctx.fillStyle=COL.bg;ctx.strokeStyle=COL.ink;ctx.lineWidth=2;ctx.beginPath();ctx.arc(v.X(a),v.Y(b),8,0,TAU);ctx.fill();ctx.stroke();
+  // slices
+  const c=cb,cx=c.ctx;cx.clearRect(0,0,c.W,c.H);const half=c.H/2;
+  const slice=(y0,hgt,g,s0,slope,col,lab)=>{let mn=1e9,mx=-1e9;const n=200;const vals=[];for(let i=0;i<=n;i++){const x=-R+2*R*i/n;const z=g(x);vals.push(z);mn=Math.min(mn,z);mx=Math.max(mx,z);}const pad=(mx-mn)*0.12+1e-6;mn-=pad;mx+=pad;const X=x=>12+(x+R)/(2*R)*(c.W-24),Y=z=>y0+hgt-14-(z-mn)/(mx-mn)*(hgt-40);
+   cx.strokeStyle=COL.rule;cx.lineWidth=1;cx.beginPath();cx.moveTo(X(-R),Y(Math.max(mn,Math.min(mx,0))));cx.lineTo(X(R),Y(Math.max(mn,Math.min(mx,0))));cx.stroke();
+   cx.strokeStyle=col;cx.lineWidth=2.2;cx.beginPath();vals.forEach((z,i)=>{const x=-R+2*R*i/n;i?cx.lineTo(X(x),Y(z)):cx.moveTo(X(x),Y(z));});cx.stroke();
+   cx.save();cx.beginPath();cx.rect(0,y0,c.W,hgt);cx.clip();cx.strokeStyle=COL.ink;cx.setLineDash([6,4]);cx.lineWidth=1.5;cx.beginPath();cx.moveTo(X(s0-1.2),Y(g(s0)-1.2*slope));cx.lineTo(X(s0+1.2),Y(g(s0)+1.2*slope));cx.stroke();cx.restore();cx.setLineDash([]);
+   cx.fillStyle=col;cx.beginPath();cx.arc(X(s0),Y(g(s0)),5,0,TAU);cx.fill();cx.font='13px "IBM Plex Sans",sans-serif';cx.fillStyle=COL.ink;cx.fillText(lab+'   slope = '+fmt(slope,3),10,y0+18);};
+  slice(0,half,x=>f(x,b),a,fx,COL.pos,'x ↦ f(x, '+fmt(b,2)+')');
+  cx.strokeStyle=COL.rule;cx.beginPath();cx.moveTo(0,half);cx.lineTo(c.W,half);cx.stroke();
+  slice(half,half,y=>f(a,y),b,fy,COL.neg,'y ↦ f('+fmt(a,2)+', y)');
+  setNums(out,[['point (a, b)',vfmt([a,b],2)],['f(a, b)',fmt(f(a,b),4)],['∂f/∂x  (red slice slope)',fmt(fx,4)],['∂f/∂y  (blue slice slope)',fmt(fy,4)],['∇f = (fₓ, f_y)',vfmt([fx,fy],3)],['|∇f| = steepest slope',fmt(gl,4)]]);});
+ A.themeChanged=()=>{img=null;};
+ let drag=false;const mv=e=>{const r=ea.getBoundingClientRect();const v=V2(ca,-R,R,-R,R);pt.a=Math.max(-R,Math.min(R,v.ix(e.clientX-r.left)));pt.b=Math.max(-R,Math.min(R,v.iy(e.clientY-r.top)));A.dirty=true;};
+ ea.style.touchAction='none';ea.addEventListener('pointerdown',e=>{drag=true;ea.setPointerCapture(e.pointerId);mv(e);});ea.addEventListener('pointermove',e=>{if(drag)mv(e);});ea.addEventListener('pointerup',()=>drag=false);ea.addEventListener('pointercancel',()=>drag=false);
+ $('w3f').addEventListener('change',e=>{f=compile(e.target.value,['x','y']);img=null;A.dirty=true;});
+},'w3');
+
+/* ================= W4: divergence & curl probe ================= */
+safe(()=>{
+ const el=$('w4');let A;const c=cv(el,()=>{if(A)A.dirty=true;});
+ let F=field2($('w4f').value);const pr={x:0.9,y:0.5,r:0.4,ang:0};const out=$('w4o');const R=2.5;
+ const P=[];const rnd=rng(3);
+ A=addAnim(el,(dt)=>{const v=V2(c,-R,R,-R,R),ctx=c.ctx;ctx.clearRect(0,0,c.W,c.H);axes2(ctx,v);arrowField(ctx,v,F,14,COL.fld,0.7);
+  if(!P.length)for(let k=0;k<160;k++)P.push({x:v.x0+rnd()*(v.x1-v.x0),y:v.y0+rnd()*(v.y1-v.y0),a:rnd()*3});
+  let ref=0;for(let k=0;k<30;k++){const q=F(-R+k*R/15,Math.sin(k)*R);ref=Math.max(ref,Math.hypot(q[0],q[1]));}ref=ref||1;
+  ctx.fillStyle=COL.fld;for(const p of P){const q=F(p.x,p.y);let vx=q[0]/ref,vy=q[1]/ref;p.x+=vx*dt;p.y+=vy*dt;p.a+=dt;if(p.a>3.5||p.x<v.x0||p.x>v.x1||p.y<v.y0||p.y>v.y1||!isFinite(p.x)){p.x=v.x0+rnd()*(v.x1-v.x0);p.y=v.y0+rnd()*(v.y1-v.y0);p.a=0;}ctx.globalAlpha=Math.min(1,p.a*2,(3.5-p.a)*2)*0.8;ctx.beginPath();ctx.arc(v.X(p.x),v.Y(p.y),2,0,TAU);ctx.fill();}ctx.globalAlpha=1;
+  // numerics
+  const N=400;let flux=0,circ=0;const fn=[];for(let k=0;k<N;k++){const th=(k+.5)/N*TAU,cs=Math.cos(th),sn=Math.sin(th);const q=F(pr.x+pr.r*cs,pr.y+pr.r*sn);const fnv=q[0]*cs+q[1]*sn;flux+=fnv;circ+=-q[0]*sn+q[1]*cs;if(k%25===12)fn.push([th,fnv]);}
+  const ds=TAU*pr.r/N;flux*=ds;circ*=ds;const area=Math.PI*pr.r*pr.r;const dv=div2(F,pr.x,pr.y),cu=curl2(F,pr.x,pr.y);
+  const X=v.X(pr.x),Y=v.Y(pr.y),rr=pr.r*v.s;
+  ctx.fillStyle=rgba(dcol(Math.tanh(flux/area/2)),0.55);ctx.beginPath();ctx.arc(X,Y,rr,0,TAU);ctx.fill();ctx.strokeStyle=COL.ink;ctx.lineWidth=2;ctx.stroke();
+  const mxn=Math.max(...fn.map(q=>Math.abs(q[1])))||1;for(const [th,val] of fn){const cs=Math.cos(th),sn=Math.sin(th);const L=val/mxn*Math.min(30,rr*0.8);arr(ctx,X+cs*rr,Y-sn*rr,X+cs*(rr+L),Y-sn*(rr+L),val>=0?COL.pos:COL.neg,2,7);}
+  pr.ang+=0.5*(circ/area)*dt;const wr=Math.min(rr*0.7,40);ctx.strokeStyle=COL.ink;ctx.lineWidth=2.5;for(let k=0;k<4;k++){const a=pr.ang+k*Math.PI/2;ctx.beginPath();ctx.moveTo(X,Y);ctx.lineTo(X+Math.cos(a)*wr,Y-Math.sin(a)*wr);ctx.stroke();ctx.fillStyle=COL.sun;ctx.beginPath();ctx.arc(X+Math.cos(a)*wr,Y-Math.sin(a)*wr,4,0,TAU);ctx.fill();}
+  setNums(out,[['centre',vfmt([pr.x,pr.y],2)],['flux out of circle',fmt(flux,4)],['flux ÷ area',fmt(flux/area,4)],['div F = Pₓ + Q_y at centre',fmt(dv,4)],['circulation round circle',fmt(circ,4)],['circulation ÷ area',fmt(circ/area,4)],['curl = Qₓ − P_y at centre',fmt(cu,4)]]);},true);
+ let drag=false;el.style.touchAction='none';const mv=e=>{const r=el.getBoundingClientRect();const v=V2(c,-R,R,-R,R);pr.x=Math.max(-R,Math.min(R,v.ix(e.clientX-r.left)));pr.y=Math.max(-R,Math.min(R,v.iy(e.clientY-r.top)));A.dirty=true;};
+ el.addEventListener('pointerdown',e=>{drag=true;el.setPointerCapture(e.pointerId);mv(e);});el.addEventListener('pointermove',e=>{if(drag)mv(e);});el.addEventListener('pointerup',()=>drag=false);el.addEventListener('pointercancel',()=>drag=false);
+ $('w4f').addEventListener('change',e=>{F=field2(e.target.value);P.length=0;A.dirty=true;});
+ $('w4r').addEventListener('input',e=>{pr.r=+e.target.value;$('w4rv').textContent=pr.r.toFixed(2);A.dirty=true;});
+},'w4');
+
+/* ================= W5: line integral ================= */
+safe(()=>{
+ const el=$('w5');let A;const c=cv(el,()=>{if(A)A.dirty=true;});
+ const PATH={line:s=>[s,s],para:s=>[s,s*s],arc:s=>[s,s+0.9*s*(1-s)],loop:s=>{if(s<0.5){const t=2*s;return [t,t*t];}const t=2*s-1;return [1-t,1-t];}};
+ const NAMES={line:'y = x',para:'y = x²',arc:'bulging arc',loop:'closed loop'};
+ let F=field2($('w5f').value),pk=$('w5p').value,prog=1;const out=$('w5o');
+ function integ(path,upto){const N=3000;let s=0;let prev=path(0);const m=Math.round(N*upto);for(let k=1;k<=m;k++){const p=path(k/N);const mid=[(p[0]+prev[0])/2,(p[1]+prev[1])/2];const q=F(mid[0],mid[1]);s+=q[0]*(p[0]-prev[0])+q[1]*(p[1]-prev[1]);prev=p;}return s;}
+ A=addAnim(el,()=>{const v=V2(c,-0.35,1.6,-0.3,1.35,8),ctx=c.ctx;ctx.clearRect(0,0,c.W,c.H);axes2(ctx,v);arrowField(ctx,v,F,13,COL.fld,0.75);
+  const path=PATH[pk];const N=240;let mx=0;const seg=[];for(let k=0;k<N;k++){const a=path(k/N),b=path((k+1)/N);const m=[(a[0]+b[0])/2,(a[1]+b[1])/2];const q=F(m[0],m[1]);const L=Math.hypot(b[0]-a[0],b[1]-a[1])||1e-9;const ft=(q[0]*(b[0]-a[0])+q[1]*(b[1]-a[1]))/L;seg.push([a,b,ft]);mx=Math.max(mx,Math.abs(ft));}
+  ctx.lineCap='round';seg.forEach(([a,b,ft],k)=>{const done=k/N<prog;ctx.strokeStyle=rgba(dcol(ft/(mx||1),COL.rgb.rule),done?1:0.35);ctx.lineWidth=done?6:3;ctx.beginPath();ctx.moveTo(v.X(a[0]),v.Y(a[1]));ctx.lineTo(v.X(b[0]),v.Y(b[1]));ctx.stroke();});
+  for(const s of [0.25,0.6,0.85]){const a=path(s),b=path(s+0.01);arr(ctx,v.X(a[0]),v.Y(a[1]),v.X(b[0]),v.Y(b[1]),COL.ink,1,10);}
+  const p=path(Math.min(prog,0.9999));ctx.fillStyle=COL.ink;ctx.beginPath();ctx.arc(v.X(p[0]),v.Y(p[1]),6,0,TAU);ctx.fill();
+  ctx.font='13px "IBM Plex Sans",sans-serif';ctx.fillStyle=COL.ink;ctx.fillText('A (0,0)',v.X(0)+8,v.Y(0)+16);ctx.fillText('B (1,1)',v.X(1)+8,v.Y(1)-6);
+  const rows=[['∫ F·dr so far',fmt(integ(path,prog),4),'big'],['whole path ('+NAMES[pk]+')',fmt(integ(path,1),4)]];
+  for(const k of ['line','para','arc'])if(k!==pk)rows.push(['… along '+NAMES[k],fmt(integ(PATH[k],1),4)]);
+  if(pk!=='loop')rows.push(['closed loop (para − line)',fmt(integ(PATH.loop,1),4)]);
+  setNums(out,rows);});
+ $('w5f').addEventListener('change',e=>{F=field2(e.target.value);A.dirty=true;});
+ $('w5p').addEventListener('change',e=>{pk=e.target.value;A.dirty=true;});
+ $('w5s').addEventListener('input',e=>{prog=+e.target.value;$('w5sv').textContent=Math.round(prog*100)+'%';A.dirty=true;});
+},'w5');
+
+/* ================= W7: flux through a tilted plate (side view) ================= */
+safe(()=>{
+ const el=$('w7');let A;const c=cv(el,()=>{if(A)A.dirty=true;});
+ const st={a:0,s:1};const out=$('w7o');const P=[];const rnd=rng(11);let events=[];let clock=0;
+ A=addAnim(el,(dt)=>{const v=V2(c,-2.4,2.4,-1.5,1.5),ctx=c.ctx;ctx.clearRect(0,0,c.W,c.H);clock+=dt;
+  const NP=800;if(!P.length)for(let k=0;k<NP;k++)P.push({x:v.x0+rnd()*(v.x1-v.x0),y:v.y0+rnd()*(v.y1-v.y0),hit:0});
+  const al=st.a*Math.PI/180;const n=[Math.cos(al),Math.sin(al)];const d=[-n[1],n[0]];const L=1;
+  const density=NP/((v.x1-v.x0)*(v.y1-v.y0));
+  for(const p of P){const s0=p.x*n[0]+p.y*n[1];p.x+=st.s*dt*0.9;const s1=p.x*n[0]+p.y*n[1];const along=p.x*d[0]+p.y*d[1];
+   if(Math.abs(along)<=L/2&&(s0<0)!==(s1<0)){const sg=s1>s0?1:-1;events.push([clock,sg]);p.hit=sg;}
+   if(p.x>v.x1){p.x=v.x0;p.y=v.y0+rnd()*(v.y1-v.y0);p.hit=0;}}
+  events=events.filter(e=>clock-e[0]<4);const win=Math.min(4,clock)||1;const meas=events.reduce((s,e)=>s+e[1],0)/win/density/0.9;
+  for(const p of P){ctx.fillStyle=p.hit>0?COL.pos:p.hit<0?COL.neg:rgba(COL.rgb.fld,0.7);ctx.beginPath();ctx.arc(v.X(p.x),v.Y(p.y),2.2,0,TAU);ctx.fill();}
+  arr(ctx,v.X(-2.2),v.Y(1.3),v.X(-1.4),v.Y(1.3),COL.fld,2,9);ctx.font='13px "IBM Plex Sans",sans-serif';ctx.fillStyle=COL.ink;ctx.fillText('F',v.X(-1.35),v.Y(1.3)+4);
+  ctx.strokeStyle=COL.ink;ctx.lineWidth=5;ctx.lineCap='round';ctx.beginPath();ctx.moveTo(v.X(d[0]*L/2),v.Y(d[1]*L/2));ctx.lineTo(v.X(-d[0]*L/2),v.Y(-d[1]*L/2));ctx.stroke();
+  arr(ctx,v.X(0),v.Y(0),v.X(n[0]*0.7),v.Y(n[1]*0.7),COL.nrm,2.5,10);ctx.fillStyle=COL.nrm;ctx.fillText('n',v.X(n[0]*0.78)-4,v.Y(n[1]*0.78)+4);
+  const pred=st.s*L*Math.cos(al);
+  setNums(out,[['F·n = |F| cos α',fmt(st.s*Math.cos(al),3)],['predicted flux (F·n) × length',fmt(pred,3),'big'],['measured by counting crossings (noisy)',fmt(meas,2)]]);},true);
+ $('w7a').addEventListener('input',e=>{st.a=+e.target.value;$('w7av').textContent=st.a+'°';events=[];clock=0;for(const p of P)p.hit=0;});
+ $('w7s').addEventListener('input',e=>{st.s=+e.target.value;$('w7sv').textContent=st.s.toFixed(1);events=[];clock=0;});
+},'w7');
+
+/* ================= W10: telescoping + cancellation ================= */
+safe(()=>{
+ const ea=$('w10a'),eb=$('w10b');let A;const ca=cv(ea,()=>{if(A)A.dirty=true;}),cb=cv(eb,()=>{if(A)A.dirty=true;});
+ let n=4,F=field2($('w10f').value);const out=$('w10o');
+ const edgeInt=(x0,y0,x1,y1)=>gl(t=>{const q=F(x0+(x1-x0)*t,y0+(y1-y0)*t);return q[0]*(x1-x0)+q[1]*(y1-y0);},0,1);
+ A=addAnim(ea,()=>{ // 1-D
+  {const c=ca,ctx=c.ctx;ctx.clearRect(0,0,c.W,c.H);const f=x=>x*x*x;const X=x=>30+x/2*(c.W-110),Y=z=>c.H-30-z/8*(c.H-60);
+   ctx.strokeStyle=COL.rule;ctx.beginPath();ctx.moveTo(X(0),Y(0));ctx.lineTo(X(2),Y(0));ctx.stroke();
+   ctx.strokeStyle=COL.ink;ctx.lineWidth=2;ctx.beginPath();for(let k=0;k<=100;k++){const x=2*k/100;k?ctx.lineTo(X(x),Y(f(x))):ctx.moveTo(X(x),Y(f(x)));}ctx.stroke();
+   let acc=0;const bx=c.W-50;for(let k=1;k<=n;k++){const a=2*(k-1)/n,b=2*k/n,ri=f(b)-f(a);const col=k%2?COL.pos:COL.nrm;
+    ctx.strokeStyle=rgba(COL.rgb.muted,0.6);ctx.setLineDash([3,3]);ctx.lineWidth=1;ctx.beginPath();ctx.moveTo(X(a),Y(f(a)));ctx.lineTo(X(b),Y(f(a)));ctx.stroke();ctx.setLineDash([]);
+    ctx.strokeStyle=col;ctx.lineWidth=4;ctx.beginPath();ctx.moveTo(X(b),Y(f(a)));ctx.lineTo(X(b),Y(f(b)));ctx.stroke();
+    ctx.fillStyle=col;ctx.fillRect(bx,Y(acc+ri),18,Y(acc)-Y(acc+ri));acc+=ri;}
+   ctx.font='13px "IBM Plex Sans",sans-serif';ctx.fillStyle=COL.ink;ctx.fillText('f(x) = x³ on [0, 2]',10,18);ctx.fillText('Σ = 8',bx-8,Y(8)-6);}
+  // 2-D
+  {const c=cb,ctx=c.ctx;ctx.clearRect(0,0,c.W,c.H);const v=V2(c,-1.6,1.6,-1.6,1.6,8);const m=2*n;const h=3/m;const x0=-1.5,y0=-1.5;
+   const inside=(i,j)=>{if(i<0||j<0||i>=m||j>=m)return false;const cx=x0+(i+.5)*h,cy=y0+(j+.5)*h;const th=Math.atan2(cy,cx);return Math.hypot(cx,cy)<1.1+0.3*Math.cos(3*th);};
+   let sumCells=0,sumB=0,sumCurl=0;const cells=[];let mxc=0;
+   for(let i=0;i<m;i++)for(let j=0;j<m;j++)if(inside(i,j)){const a=x0+i*h,b=y0+j*h;const e=[edgeInt(a,b,a+h,b),edgeInt(a+h,b,a+h,b+h),edgeInt(a+h,b+h,a,b+h),edgeInt(a,b+h,a,b)];const ci=e[0]+e[1]+e[2]+e[3];sumCells+=ci;
+    const nb=[inside(i,j-1),inside(i+1,j),inside(i,j+1),inside(i-1,j)];for(let k=0;k<4;k++)if(!nb[k])sumB+=e[k];
+    sumCurl+=gl(x=>gl(y=>curl2(F,x,y),b,b+h),a,a+h);cells.push([a,b,ci,nb]);mxc=Math.max(mxc,Math.abs(ci));}
+   const fade=$('w10c').checked;
+   for(const [a,b,ci] of cells){ctx.fillStyle=rgba(dcol(ci/(mxc||1)),1);ctx.fillRect(v.X(a),v.Y(b+h),h*v.s,h*v.s);}
+   const ins=Math.min(5,h*v.s*0.12);
+   for(const [a,b,ci,nb] of cells){const X0=v.X(a),Y0=v.Y(b),X1=v.X(a+h),Y1=v.Y(b+h);const E=[[X0,Y0-ins,X1,Y0-ins],[X1-ins,Y0,X1-ins,Y1],[X1,Y1+ins,X0,Y1+ins],[X0+ins,Y1,X0+ins,Y0]];
+    for(let k=0;k<4;k++){const e=E[k];if(nb[k]){if(fade)continue;ctx.strokeStyle=rgba(COL.rgb.ink,0.5);ctx.lineWidth=1;}else{ctx.strokeStyle=COL.ink;ctx.lineWidth=2.5;}
+     const sh=(e[2]-e[0]?Math.sign(e[2]-e[0]):0),sv=(e[3]-e[1]?Math.sign(e[3]-e[1]):0);const L=Math.hypot(e[2]-e[0],e[3]-e[1]);
+     if(nb[k]){arr(ctx,e[0]+sh*L*0.2,e[1]+sv*L*0.2,e[2]-sh*L*0.2,e[3]-sv*L*0.2,ctx.strokeStyle,1,Math.min(6,L*0.3));}
+     else{ctx.beginPath();ctx.moveTo(e[0],e[1]);ctx.lineTo(e[2],e[3]);ctx.stroke();if(L>14)arr(ctx,(e[0]+e[2])/2-sh*2,(e[1]+e[3])/2-sv*2,(e[0]+e[2])/2+sh*3,(e[1]+e[3])/2+sv*3,COL.ink,1,7);}}}
+   setNums(out,[['Σ circulation of all '+cells.length+' cells',fmt(sumCells,10)],['circulation round outer boundary only',fmt(sumB,10)],['difference (interior edges)',fmt(sumCells-sumB,12)],['∬ curl dA over the cells',fmt(sumCurl,6)],['1-D: Σ [f(xₖ) − f(xₖ₋₁)]','8.0000000000'],['1-D: midpoint Σ f′(cₖ)Δx',fmt((()=>{let s=0;for(let k=0;k<n;k++){const cc=2*(k+.5)/n;s+=3*cc*cc*2/n;}return s;})(),6)]]);}
+ });
+ addAnim(eb,()=>{A.dirty=true;});
+ $('w10n').addEventListener('input',e=>{n=+e.target.value;$('w10nv').textContent=n;A.dirty=true;});
+ $('w10f').addEventListener('change',e=>{F=field2(e.target.value);A.dirty=true;});
+ $('w10c').addEventListener('change',()=>A.dirty=true);
+},'w10');
+/* ================= GREEN LAB ================= */
+safe(()=>{
+ const el=$('gl');let A;const c=cv(el,()=>{heat=null;if(A)A.dirty=true;});
+ const R=2.3;
+ const REG={
+  circle:()=>{const P=[];for(let k=0;k<1200;k++){const t=k/1200*TAU;P.push([1.2*Math.cos(t),1.2*Math.sin(t)]);}return P;},
+  square:()=>{const P=[],V=[[-1,-1],[1,-1],[1,1],[-1,1]];for(let s=0;s<4;s++){const a=V[s],b=V[(s+1)%4];for(let k=0;k<300;k++){const t=k/300;P.push([a[0]+(b[0]-a[0])*t,a[1]+(b[1]-a[1])*t]);}}return P;},
+  tri:()=>{const P=[],V=[[0,0],[1,0],[0,1]];for(let s=0;s<3;s++){const a=V[s],b=V[(s+1)%3];for(let k=0;k<400;k++){const t=k/400;P.push([a[0]+(b[0]-a[0])*t,a[1]+(b[1]-a[1])*t]);}}return P;},
+  ellipse:()=>{const P=[];for(let k=0;k<1200;k++){const t=k/1200*TAU;P.push([1.5*Math.cos(t),0.9*Math.sin(t)]);}return P;},
+  cardioid:()=>{const P=[];for(let k=0;k<1200;k++){const t=k/1200*TAU,r=0.9*(1+Math.cos(t));P.push([r*Math.cos(t)-0.8,r*Math.sin(t)]);}return P;},
+  flower:()=>{const P=[];for(let k=0;k<1500;k++){const t=k/1500*TAU,r=1.1+0.3*Math.cos(5*t);P.push([r*Math.cos(t),r*Math.sin(t)]);}return P;}};
+ const st={field:$('glf').value,reg:$('glr').value,ox:0,oy:0,rev:false,acc:1,wheels:true,arrows:true};
+ let F=field2(st.field),poly=[],cum=[],per=0,circ=0,dbl=0,cols=[],colX=[],heat=null,heatRef=1,wheels=[],phase=0;
+ const out=$('glo'),msg=$('glm'),err=$('gle');
+ function fieldSpec(){return st.field==='custom'?$('glP').value+'|'+$('glQ').value:st.field;}
+ function setField(){try{F=field2(fieldSpec());err.textContent='';}catch(e){err.textContent=e.message;return false;}heat=null;return true;}
+ function geom(){let P=REG[st.reg]().map(p=>[p[0]+st.ox,p[1]+st.oy]);if(st.rev)P=P.slice().reverse();poly=P;cum=[0];for(let i=0;i<P.length;i++){const a=P[i],b=P[(i+1)%P.length];cum.push(cum[i]+Math.hypot(b[0]-a[0],b[1]-a[1]));}per=cum[cum.length-1];
+  wheels=[];const sp=0.42;for(let x=-R+sp/2;x<R;x+=sp)for(let y=-R+sp/2;y<R;y+=sp)if(pip(poly,x,y))wheels.push({x,y,a:Math.random()*TAU});}
+ function numerics(){const P=poly,n=P.length;circ=0;for(let i=0;i<n;i++){const a=P[i],b=P[(i+1)%n];const q=F((a[0]+b[0])/2,(a[1]+b[1])/2);circ+=q[0]*(b[0]-a[0])+q[1]*(b[1]-a[1]);}
+  let xmn=1e9,xmx=-1e9;for(const p of P){xmn=Math.min(xmn,p[0]);xmx=Math.max(xmx,p[0]);}const NC=700,dx=(xmx-xmn)/NC;cols=[];colX=[];dbl=0;
+  for(let k=0;k<NC;k++){const x=xmn+(k+.5)*dx;const ys=[];for(let i=0;i<n;i++){const a=P[i],b=P[(i+1)%n];if((a[0]<=x)!==(b[0]<=x)){ys.push(a[1]+(x-a[0])*(b[1]-a[1])/(b[0]-a[0]));}}ys.sort((u,v)=>u-v);let s=0;for(let j=0;j+1<ys.length;j+=2)s+=gl(y=>curl2(F,x,y),ys[j],ys[j+1]);s*=dx;if(!isFinite(s))s=0;dbl+=s;cols.push(dbl);colX.push(x+dx/2);}
+  if(st.rev){/* double integral independent of orientation */}}
+ function update(){geom();numerics();report();A.dirty=true;}
+ function report(){const k=Math.max(0,Math.min(cols.length-1,Math.round(st.acc*cols.length)-1));const part=st.acc<=0?0:cols[k];
+  setNums(out,[['∮_C P dx + Q dy  (boundary only)',fmt(circ,5),'big'],['∬_D (Qₓ − P_y) dA  (interior only)',fmt(dbl,5),'big'],['difference',fmt(circ-dbl,5)],['accumulated so far ('+Math.round(st.acc*100)+'% of D)',fmt(part,5)],['area of D',fmt(area(),4)]]);
+  let m='C runs anticlockwise with D on its left, so Green’s Theorem applies: the two numbers agree.';
+  if(st.rev)m='C reversed (clockwise): the line integral changed sign but the double integral cannot — it doesn’t know about direction. Green needs the positive orientation.';
+  if(st.field.startsWith('-y/(')){const inside=pip(poly,0,0);m=inside?'The vortex is undefined at the origin, which lies inside D. Its curl is 0 everywhere else, so ∬ ≈ 0, yet the circulation is ±2π. The hypothesis "smooth on all of D" fails (see 1.10).':'The origin (where the vortex blows up) is outside D, so the hypotheses hold and both sides are 0. Drag the region over the origin.';}
+  else if(st.field==='x^4|x*y'&&st.reg==='tri'&&!st.ox&&!st.oy&&!st.rev)m='This is Example 2: both sides equal 1/6 ≈ 0.16667.';
+  msg.textContent=m;}
+ function area(){let s=0;const P=poly;for(let i=0;i<P.length;i++){const a=P[i],b=P[(i+1)%P.length];s+=a[0]*b[1]-b[0]*a[1];}return Math.abs(s)/2;}
+ A=addAnim(el,(dt)=>{phase+=dt;const v=V2(c,-R,R,-R,R),ctx=c.ctx;ctx.clearRect(0,0,c.W,c.H);
+  if(!heat){const vals=[];for(let i=0;i<40;i++)for(let j=0;j<40;j++)vals.push(Math.abs(curl2(F,v.x0+(i+.5)*(v.x1-v.x0)/40,v.y0+(j+.5)*(v.y1-v.y0)/40)));heatRef=pctl(vals,0.9)||1;heat=heatImg(130,130,v.x0,v.x1,v.y0,v.y1,(x,y)=>{const q=dcol(curl2(F,x,y)/heatRef/1.15,COL.rgb.bg);return [q[0],q[1],q[2],255];});}
+  ctx.globalAlpha=0.35;drawHeat(ctx,v,heat);ctx.globalAlpha=1;
+  const path=()=>{ctx.beginPath();poly.forEach((p,i)=>i?ctx.lineTo(v.X(p[0]),v.Y(p[1])):ctx.moveTo(v.X(p[0]),v.Y(p[1])));ctx.closePath();};
+  ctx.save();path();ctx.clip();drawHeat(ctx,v,heat);
+  if(st.acc<1&&colX.length){const k=Math.max(0,Math.round(st.acc*colX.length)-1);const xc=st.acc<=0?-99:colX[k];ctx.fillStyle=rgba(COL.rgb.bg,0.72);ctx.fillRect(v.X(xc),0,c.W,c.H);ctx.strokeStyle=COL.ink;ctx.lineWidth=2;ctx.setLineDash([5,4]);ctx.beginPath();ctx.moveTo(v.X(xc),0);ctx.lineTo(v.X(xc),c.H);ctx.stroke();ctx.setLineDash([]);}
+  ctx.restore();
+  axes2(ctx,v);
+  if(st.arrows)arrowField(ctx,v,F,15,COL.fld,0.8);
+  if(st.wheels){const wr=Math.min(15,0.15*v.s);for(const w of wheels){let om=0.5*curl2(F,w.x,w.y);if(!isFinite(om))om=0;om=Math.max(-5,Math.min(5,om));w.a+=om*dt;const X=v.X(w.x),Y=v.Y(w.y);ctx.strokeStyle=COL.ink;ctx.lineWidth=1.6;ctx.beginPath();ctx.arc(X,Y,wr*0.35,0,TAU);ctx.stroke();for(let k=0;k<3;k++){const a=w.a+k*TAU/3;ctx.beginPath();ctx.moveTo(X+Math.cos(a)*wr*0.35,Y-Math.sin(a)*wr*0.35);ctx.lineTo(X+Math.cos(a)*wr,Y-Math.sin(a)*wr);ctx.stroke();}}}
+  path();ctx.strokeStyle=COL.ink;ctx.lineWidth=3;ctx.stroke();
+  const at=s=>{s=((s%per)+per)%per;let lo=0,hi=cum.length-1;while(hi-lo>1){const m=(lo+hi)>>1;if(cum[m]<=s)lo=m;else hi=m;}const a=poly[lo],b=poly[(lo+1)%poly.length];const t=(s-cum[lo])/((cum[lo+1]-cum[lo])||1);return [a[0]+(b[0]-a[0])*t,a[1]+(b[1]-a[1])*t];};
+  for(let k=0;k<4;k++){const s=per*(k+0.12)/4,p=at(s),q=at(s+0.02);arr(ctx,v.X(p[0]),v.Y(p[1]),v.X(q[0]),v.Y(q[1]),COL.pos,2,15);}
+  ctx.fillStyle=COL.pos;for(let k=0;k<14;k++){const p=at(per*k/14+phase*0.45);ctx.beginPath();ctx.arc(v.X(p[0]),v.Y(p[1]),4.2,0,TAU);ctx.fill();}
+  ctx.font='13px "IBM Plex Sans",sans-serif';ctx.fillStyle=COL.ink;ctx.fillText('colour = curl  (red ↺ , blue ↻)',10,18);
+ },true);
+ A.themeChanged=()=>{heat=null;};
+ $('glf').addEventListener('change',e=>{st.field=e.target.value;$('glc').hidden=st.field!=='custom';if(setField()){numerics();report();}});
+ for(const id of ['glP','glQ'])$(id).addEventListener('input',()=>{if(st.field==='custom'&&setField()){numerics();report();}});
+ $('glr').addEventListener('change',e=>{st.reg=e.target.value;st.ox=st.oy=0;update();});
+ $('gla').addEventListener('input',e=>{st.acc=+e.target.value;$('glav').textContent=Math.round(st.acc*100)+'%';report();A.dirty=true;});
+ $('glw').addEventListener('change',e=>{st.wheels=e.target.checked;});
+ $('gla2').addEventListener('change',e=>{st.arrows=e.target.checked;});
+ $('glrev').addEventListener('change',e=>{st.rev=e.target.checked;update();});
+ $('glreset').addEventListener('click',()=>{st.ox=st.oy=0;update();});
+ let drag=null,tm=0;
+ el.addEventListener('pointerdown',e=>{const r=el.getBoundingClientRect();const v=V2(c,-R,R,-R,R);const x=v.ix(e.clientX-r.left),y=v.iy(e.clientY-r.top);if(pip(poly,x,y)){drag={x,y,ox:st.ox,oy:st.oy};el.setPointerCapture(e.pointerId);}});
+ el.addEventListener('pointermove',e=>{if(!drag)return;const r=el.getBoundingClientRect();const v=V2(c,-R,R,-R,R);const x=v.ix(e.clientX-r.left),y=v.iy(e.clientY-r.top);st.ox=Math.max(-1.6,Math.min(1.6,drag.ox+x-drag.x));st.oy=Math.max(-1.6,Math.min(1.6,drag.oy+y-drag.y));geom();A.dirty=true;clearTimeout(tm);tm=setTimeout(()=>{numerics();report();},40);});
+ const end=()=>{if(drag){drag=null;numerics();report();}};el.addEventListener('pointerup',end);el.addEventListener('pointercancel',end);
+ $('glc').hidden=true;update();
+},'green');
+/* ================= tiny 3-D engine (canvas, painter's algorithm) ================= */
+function View3D(el,opt){
+ opt=opt||{};
+ const o={yaw:opt.yaw!=null?opt.yaw:-0.9,pitch:opt.pitch!=null?opt.pitch:0.42,zoom:1,D:7,scale:opt.scale||0.3,center:opt.center||[0,0,0],prims:[]};
+ o.home=[o.yaw,o.pitch];
+ o.c=cv(el,()=>{if(o.A)o.A.dirty=true;});
+ const pts=new Map();let pinch0=0,zoom0=1;const clampZ=z=>Math.max(0.4,Math.min(3.5,z));
+ el.tabIndex=0;
+ el.addEventListener('pointerdown',e=>{el.setPointerCapture(e.pointerId);pts.set(e.pointerId,[e.clientX,e.clientY]);if(pts.size===2){const [a,b]=[...pts.values()];pinch0=Math.hypot(a[0]-b[0],a[1]-b[1]);zoom0=o.zoom;}});
+ el.addEventListener('pointermove',e=>{if(!pts.has(e.pointerId))return;const p=pts.get(e.pointerId);if(pts.size===1){o.yaw-=(e.clientX-p[0])*0.01;o.pitch=Math.max(-1.5,Math.min(1.5,o.pitch+(e.clientY-p[1])*0.01));o.A.dirty=true;}pts.set(e.pointerId,[e.clientX,e.clientY]);if(pts.size===2&&pinch0>0){const [a,b]=[...pts.values()];o.zoom=clampZ(zoom0*Math.hypot(a[0]-b[0],a[1]-b[1])/pinch0);o.A.dirty=true;}});
+ const up=e=>{pts.delete(e.pointerId);if(pts.size<2)pinch0=0;};el.addEventListener('pointerup',up);el.addEventListener('pointercancel',up);
+ el.addEventListener('wheel',e=>{if(!(e.ctrlKey||e.metaKey||document.activeElement===el))return;e.preventDefault();o.zoom=clampZ(o.zoom*Math.exp(-e.deltaY*0.0015));o.A.dirty=true;},{passive:false});
+ el.addEventListener('keydown',e=>{const k=e.key;if(k==='ArrowLeft')o.yaw+=0.1;else if(k==='ArrowRight')o.yaw-=0.1;else if(k==='ArrowUp')o.pitch=Math.min(1.5,o.pitch+0.1);else if(k==='ArrowDown')o.pitch=Math.max(-1.5,o.pitch-0.1);else if(k==='+'||k==='=')o.zoom=clampZ(o.zoom*1.15);else if(k==='-')o.zoom=clampZ(o.zoom/1.15);else return;e.preventDefault();o.A.dirty=true;});
+ o.zoomBy=f=>{o.zoom=clampZ(o.zoom*f);o.A.dirty=true;};
+ o.frame=()=>{const ca=Math.cos(o.yaw),sa=Math.sin(o.yaw),cb=Math.cos(o.pitch),sb=Math.sin(o.pitch);const W=o.c.W,Hh=o.c.H;const s=Math.min(W,Hh)*o.scale*o.zoom;const D=o.D,C=o.center;
+  const P=p=>{const x=p[0]-C[0],y=p[1]-C[1],z=p[2]-C[2];const x1=x*ca-y*sa,y1=x*sa+y*ca;const d=y1*cb-z*sb,sy=y1*sb+z*cb;const f=D/(D+d);return [W/2+x1*s*f,Hh/2-sy*s*f,d];};
+  const V=[-cb*sa,-cb*ca,sb],up=[sb*sa,sb*ca,cb],rt=[ca,-sa,0];const L=unit([V[0]+0.55*up[0]-0.45*rt[0],V[1]+0.55*up[1]-0.45*rt[1],V[2]+0.55*up[2]-0.45*rt[2]]);return {P,L,V};};
+ o.render=(extra)=>{const {ctx,W,H:Hh}=o.c;ctx.clearRect(0,0,W,Hh);const {P,L}=o.frame();const items=[];const labels=[];
+  const all=extra?o.prims.concat(extra):o.prims;
+  for(const q of all){if(q.t==='q'){const S=q.p.map(P);items.push({d:(S[0][2]+S[1][2]+S[2][2]+S[3][2])/4+(q.bias||0),q,S});}
+   else if(q.t==='l'){const a=P(q.a),b=P(q.b);items.push({d:(a[2]+b[2])/2+(q.bias||0),q,S:[a,b]});}
+   else if(q.t==='d'){const a=P(q.p);items.push({d:a[2]+(q.bias||0),q,S:[a]});}
+   else if(q.t==='x'){labels.push({q,S:P(q.p)});}}
+  items.sort((a,b)=>b.d-a.d);ctx.lineCap='round';ctx.lineJoin='round';
+  for(const it of items){const q=it.q,S=it.S;
+   if(q.t==='q'){const f=q.flat?1:0.5+0.5*Math.abs(dot(q.n,L));const col=[q.c[0]*f,q.c[1]*f,q.c[2]*f];ctx.fillStyle=rgba(col,q.a==null?1:q.a);ctx.beginPath();ctx.moveTo(S[0][0],S[0][1]);for(let k=1;k<4;k++)ctx.lineTo(S[k][0],S[k][1]);ctx.closePath();ctx.fill();if(q.e){ctx.strokeStyle=q.e;ctx.lineWidth=0.6;ctx.stroke();}}
+   else if(q.t==='l'){if(q.head)arr(ctx,S[0][0],S[0][1],S[1][0],S[1][1],q.c,q.w||2,q.hs||8);else{ctx.strokeStyle=q.c;ctx.lineWidth=q.w||1.5;ctx.beginPath();ctx.moveTo(S[0][0],S[0][1]);ctx.lineTo(S[1][0],S[1][1]);ctx.stroke();}}
+   else if(q.t==='d'){ctx.fillStyle=q.c;ctx.beginPath();ctx.arc(S[0][0],S[0][1],q.r||3,0,TAU);ctx.fill();if(q.o){ctx.strokeStyle=q.o;ctx.lineWidth=1;ctx.stroke();}}}
+  ctx.font='13px "IBM Plex Sans",sans-serif';for(const l of labels){ctx.fillStyle=l.q.c||COL.muted;ctx.fillText(l.q.s,l.S[0]+4,l.S[1]-4);}};
+ o.axes=(len)=>{const c=rgba(COL.rgb.muted,0.7);return [{t:'l',a:[-len*0.3,0,0],b:[len,0,0],c,w:1,head:true,hs:6},{t:'l',a:[0,-len*0.3,0],b:[0,len,0],c,w:1,head:true,hs:6},{t:'l',a:[0,0,-len*0.3],b:[0,0,len],c,w:1,head:true,hs:6},{t:'x',p:[len,0,0],s:'x'},{t:'x',p:[0,len,0],s:'y'},{t:'x',p:[0,0,len],s:'z'}];};
+ return o;}
+const pd=(r,u,v,h)=>{h=h||1e-5;const a=r(u+h,v),b=r(u-h,v),c=r(u,v+h),d=r(u,v-h);return [[(a[0]-b[0])/(2*h),(a[1]-b[1])/(2*h),(a[2]-b[2])/(2*h)],[(c[0]-d[0])/(2*h),(c[1]-d[1])/(2*h),(c[2]-d[2])/(2*h)]];};
+function mesh(r,nu,nv,u0,u1,colorFn,alpha,edge){const out=[];for(let i=0;i<nu;i++)for(let j=0;j<nv;j++){const ua=u0+(u1-u0)*i/nu,ub=u0+(u1-u0)*(i+1)/nu,va=j/nv,vb=(j+1)/nv;const um=(ua+ub)/2,vm=(va+vb)/2;const [ru,rv]=pd(r,um,vm);const n=unit(cross(ru,rv));out.push({t:'q',p:[r(ua,va),r(ub,va),r(ub,vb),r(ua,vb)],n,c:colorFn(r(um,vm),n,um,vm),a:alpha,e:edge});}return out;}
+
+/* ================= W6: surface patch explorer ================= */
+safe(()=>{
+ const el=$('w6');const V=View3D(el,{yaw:-0.8,pitch:0.5,scale:0.32,center:[0,0,0.1]});
+ const S={para:(u,v)=>{const t=TAU*v;return [u*Math.cos(t),u*Math.sin(t),1-u*u];},sph:(u,v)=>{const p=Math.PI*u,t=TAU*v;return [Math.sin(p)*Math.cos(t),Math.sin(p)*Math.sin(t),Math.cos(p)];},cyl:(u,v)=>{const t=TAU*v;return [Math.cos(t),Math.sin(t),1-2*u];},sad:(u,v)=>{const t=TAU*v;return [u*Math.cos(t),u*Math.sin(t),0.6*u*u*Math.cos(2*t)];}};
+ const st={s:'para',u:0.55,v:0.12,flux:false};const out=$('w6o');let tot={};
+ function build(){const r=S[st.s];let ref=1e-9;if(st.flux){for(let i=0;i<12;i++)for(let j=0;j<24;j++){const u=(i+.5)/12,v=(j+.5)/24;const [ru,rv]=pd(r,u,v);ref=Math.max(ref,Math.abs(dot(r(u,v),unit(cross(ru,rv)))));}}
+  const base=mix(COL.rgb.panel2,COL.rgb.sun,0.35);V.prims=V.axes(1.5).concat(mesh(r,16,40,0,1,(p,n)=>st.flux?dcol(dot(p,n)/ref,COL.rgb.panel2):base,0.82,rgba(COL.rgb.ink,0.18)));
+  // totals
+  let A=0,Fl=0;const nu=160,nv=320;for(let i=0;i<nu;i++)for(let j=0;j<nv;j++){const u=(i+.5)/nu,v=(j+.5)/nv;const [ru,rv]=pd(r,u,v);const N=cross(ru,rv);A+=norm(N);Fl+=dot(r(u,v),N);}tot={A:A/(nu*nv),F:Fl/(nu*nv)};
+  V.A.dirty=true;}
+ V.A=addAnim(el,()=>{const r=S[st.s];const u=st.u,v=st.v;const p=r(u,v);const [ru,rv]=pd(r,u,v);const N=cross(ru,rv);const du=0.1,dv=0.05;
+  const a=mul(ru,du),b=mul(rv,dv);const ex=[];const yel=hex(COL.sun);
+  ex.push({t:'q',p:[p,add(p,a),add(add(p,a),b),add(p,b)],n:unit(N),c:yel,a:0.9,bias:-0.05,flat:true});
+  const curve=[];for(let k=0;k<=10;k++)curve.push(r(u+du*k/10,v));for(let k=0;k<=10;k++)curve.push(r(u+du,v+dv*k/10));for(let k=0;k<=10;k++)curve.push(r(u+du-du*k/10,v+dv));for(let k=0;k<=10;k++)curve.push(r(u,v+dv-dv*k/10));
+  for(let k=0;k+1<curve.length;k++)ex.push({t:'l',a:curve[k],b:curve[k+1],c:COL.ink,w:1.5,bias:-0.06});
+  const sc=0.45/Math.max(norm(ru),norm(rv));
+  ex.push({t:'l',a:p,b:add(p,mul(ru,Math.max(du,sc*0.9))),c:COL.pos,w:2.6,head:true,hs:9,bias:-0.1});
+  ex.push({t:'l',a:p,b:add(p,mul(rv,Math.max(dv,sc*0.9))),c:COL.neg,w:2.6,head:true,hs:9,bias:-0.1});
+  ex.push({t:'l',a:p,b:add(p,mul(unit(N),0.6)),c:COL.nrm,w:2.8,head:true,hs:10,bias:-0.1});
+  ex.push({t:'d',p,r:4,c:COL.ink,bias:-0.12});
+  V.render(ex);
+  const exact={para:['5.3304 = π(5√5 − 1)/6','4.7124 = 3π/2'],sph:['12.5664 = 4π','12.5664 = 4π'],cyl:['12.5664 = 4π','12.5664 = 4π'],sad:['numerical','numerical']}[st.s];
+  setNums(out,[['r(u, v)',vfmt(p,3)],['r_u',vfmt(ru,3)],['r_v',vfmt(rv,3)],['N = r_u × r_v',vfmt(N,3)],['|N| (area stretch)',fmt(norm(N),4)],['dS ≈ |N| Δu Δv (yellow)',fmt(norm(N)*du*dv,4)],['total area ∬|N| du dv',fmt(tot.A,4)],['  exact',exact[0]],['flux of (x, y, z), N-side',fmt(tot.F,4)],['  exact',exact[1]]]);});
+ V.A.themeChanged=build;
+ $('w6s').addEventListener('change',e=>{st.s=e.target.value;build();});
+ $('w6u').addEventListener('input',e=>{st.u=+e.target.value;$('w6uv').textContent=st.u.toFixed(2);V.A.dirty=true;});
+ $('w6v').addEventListener('input',e=>{st.v=+e.target.value;$('w6vv').textContent=st.v.toFixed(2);V.A.dirty=true;});
+ $('w6f').addEventListener('change',e=>{st.flux=e.target.checked;build();});
+ $('w6uv').textContent=st.u.toFixed(2);$('w6vv').textContent=st.v.toFixed(2);build();
+},'w6');
+
+/* ================= STOKES LAB ================= */
+safe(()=>{
+ const el=$('sl');const V=View3D(el,{yaw:-0.75,pitch:0.5,scale:0.34,center:[0,0,0.15]});
+ const SURF={disk:(u,v)=>{const t=TAU*v;return [u*Math.cos(t),u*Math.sin(t),0];},para:(u,v)=>{const t=TAU*v;return [u*Math.cos(t),u*Math.sin(t),1-u*u];},
+  hemi:(u,v)=>{const p=u*Math.PI/2,t=TAU*v;return [Math.sin(p)*Math.cos(t),Math.sin(p)*Math.sin(t),Math.cos(p)];},bowl:(u,v)=>{const t=TAU*v;return [u*Math.cos(t),u*Math.sin(t),-0.8*(1-u*u)];},
+  saddle:(u,v)=>{const t=TAU*v;return [u*Math.cos(t),u*Math.sin(t),0.5*u*u*Math.cos(2*t)];},tilt:(u,v)=>{const t=TAU*v;return [u*Math.cos(t),u*Math.sin(t),0.6-0.5*u*Math.sin(t)];}};
+ const st={s:$('sls').value,f:$('slf').value,sg:1,showN:true,showC:true,showF:false};let F=field3(st.f),lineI=0,surfI=0,phase=0,bnd=[];
+ const out=$('slo'),msg=$('slm'),err=$('sle');
+ function spec(){return st.f==='custom'?[$('slP').value,$('slQ').value,$('slR').value].join('|'):st.f;}
+ function setF(){try{F=field3(spec());err.textContent='';return true;}catch(e){err.textContent=e.message;return false;}}
+ function compute(){const r=SURF[st.s];const N=2400;let L=0;let prev=r(1,0);bnd=[];for(let k=1;k<=N;k++){const p=r(1,k/N);const m=mul(add(p,prev),0.5);L+=dot(F(m[0],m[1],m[2]),sub(p,prev));prev=p;}
+  for(let k=0;k<=160;k++)bnd.push(r(1,k/160));
+  let S=0;const nu=100,nv=240;for(let i=0;i<nu;i++)for(let j=0;j<nv;j++){const u=(i+.5)/nu,v=(j+.5)/nv;const p=r(u,v);const [ru,rv]=pd(r,u,v);S+=dot(curl3(F,p[0],p[1],p[2]),cross(ru,rv));}S/=nu*nv;
+  lineI=st.sg*L;surfI=st.sg*S;}
+ function build(){const r=SURF[st.s],sg=st.sg;let ref=1e-9,cref=1e-9;const samp=[];for(let i=0;i<10;i++)for(let j=0;j<24;j++){const u=(i+.5)/10,v=(j+.5)/24;const p=r(u,v);const [ru,rv]=pd(r,u,v);const c=curl3(F,p[0],p[1],p[2]);ref=Math.max(ref,Math.abs(dot(c,unit(cross(ru,rv)))));cref=Math.max(cref,norm(c));}
+  const P=V.axes(1.6).concat(mesh(r,14,44,0,1,(p,n)=>{const c=curl3(F,p[0],p[1],p[2]);return dcol(sg*dot(c,n)/ref*(ref>1e-6?1:0),COL.rgb.panel2);},0.86,rgba(COL.rgb.ink,0.14)));
+  for(const u of [0.04,0.38,0.72,0.97])for(let j=0;j<(u<0.1?1:u<0.5?5:9);j++){const v=(j+(u>0.5?0.5:0))/(u<0.1?1:u<0.5?5:9);const p=r(u,v);const [ru,rv]=pd(r,u,v);const n=mul(unit(cross(ru,rv)),sg);
+   if(st.showN)P.push({t:'l',a:p,b:add(p,mul(n,0.32)),c:COL.nrm,w:2,head:true,hs:7,bias:-0.02});
+   if(st.showC&&u>0.1){const v2=v+0.5/(u<0.5?5:9);const q=r(u,v2);const c=curl3(F,q[0],q[1],q[2]);const cl=norm(c);if(cl>1e-6&&cref>1e-6)P.push({t:'l',a:q,b:add(q,mul(c,0.5/cref)),c:COL.curl,w:2.2,head:true,hs:8,bias:-0.02});}}
+  if(st.showC&&cref>1e-6){const q=r(0.0,0);const c=curl3(F,q[0],q[1],q[2]);if(norm(c)>1e-6)P.push({t:'l',a:q,b:add(q,mul(c,0.5/cref)),c:COL.curl,w:2.2,head:true,hs:8,bias:-0.02});}
+  if(st.showF){const pts=[];let fr=1e-9;for(const x of [-1.2,-0.6,0,0.6,1.2])for(const y of [-1.2,-0.6,0,0.6,1.2])for(const z of [-0.8,-0.1,0.6,1.3]){const f=F(x,y,z);const L=norm(f);if(isFinite(L)){pts.push([[x,y,z],f,L]);fr=Math.max(fr,L);}}
+   for(const [p,f,L] of pts)if(L>1e-9)P.push({t:'l',a:p,b:add(p,mul(f,0.32*Math.pow(L/fr,0.6)/L)),c:rgba(COL.rgb.fld,0.85),w:1.3,head:true,hs:5});}
+  for(let k=0;k+1<bnd.length;k++)P.push({t:'l',a:bnd[k],b:bnd[k+1],c:COL.pos,w:3.5,bias:-0.03});
+  V.prims=P;V.A.dirty=true;}
+ function report(){setNums(out,[['∮_C F·dr  (boundary only)',fmt(lineI,4),'big'],['∬_S (∇×F)·n dS  (surface only)',fmt(surfI,4),'big'],['difference',fmt(lineI-surfI,5)],['orientation of n',st.sg>0?(st.s==='hemi'?'outward / up':'up (r_u × r_v)'):'reversed (down)']]);
+  let m=st.sg>0?'n points up; by the right-hand rule C runs anticlockwise when seen from above.':'Orientation reversed: n points down, so C must run clockwise seen from above. Both integrals changed sign together.';
+  if(st.f==='y*z|x*z|x*y')m+=' F is a gradient field, so ∇×F = 0 and the circulation round every closed curve is 0.';
+  else if(['disk','para','hemi','bowl'].includes(st.s))m+=' Disk, paraboloid, hemisphere and bowl share the same rim (the unit circle), so they give the same flux of curl — try switching.';
+  else m+=' This surface has a different rim, so the value differs from the circle-rim surfaces.';
+  msg.textContent=m;}
+ function all(){compute();build();report();}
+ V.A=addAnim(el,(dt)=>{phase+=dt*0.12*st.sg;const ex=[];const n=bnd.length-1;if(n>0){for(let k=0;k<12;k++){let s=((k/12+phase)%1+1)%1;const i=Math.floor(s*n),t=s*n-i;const p=add(bnd[i],mul(sub(bnd[i+1],bnd[i]),t));ex.push({t:'d',p,r:4.5,c:COL.pos,o:COL.bg,bias:-0.05});}
+   for(const s0 of [0.1,0.35,0.6,0.85]){const i=Math.floor(s0*n);const a=bnd[i],b=bnd[Math.min(n,i+2)];ex.push(st.sg>0?{t:'l',a,b,c:COL.pos,w:3,head:true,hs:13,bias:-0.06}:{t:'l',a:b,b:a,c:COL.pos,w:3,head:true,hs:13,bias:-0.06});}}
+  V.render(ex);},true);
+ V.A.themeChanged=build;
+ $('sls').addEventListener('change',e=>{st.s=e.target.value;all();});
+ $('slf').addEventListener('change',e=>{st.f=e.target.value;$('slc').hidden=st.f!=='custom';if(setF())all();});
+ for(const id of ['slP','slQ','slR'])$(id).addEventListener('input',()=>{if(st.f==='custom'&&setF())all();});
+ $('slflip').addEventListener('click',e=>{st.sg*=-1;e.target.classList.toggle('on',st.sg<0);all();});
+ $('slzi').addEventListener('click',()=>V.zoomBy(1.2));$('slzo').addEventListener('click',()=>V.zoomBy(1/1.2));
+ $('slv1').addEventListener('click',()=>{V.pitch=1.5;V.yaw=0;V.A.dirty=true;});$('slv2').addEventListener('click',()=>{V.pitch=0.05;V.yaw=-0.6;V.A.dirty=true;});
+ $('sln').addEventListener('change',e=>{st.showN=e.target.checked;build();});$('slcu').addEventListener('change',e=>{st.showC=e.target.checked;build();});$('slfa').addEventListener('change',e=>{st.showF=e.target.checked;build();});
+ $('slc').hidden=true;all();
+},'stokes');
+
+/* ================= GAUSS LAB ================= */
+safe(()=>{
+ const el=$('dl');const V=View3D(el,{yaw:-0.7,pitch:0.45,scale:0.33});
+ const sph=(u,v)=>{const p=Math.PI*u,t=TAU*v;return [Math.sin(p)*Math.cos(t),Math.sin(p)*Math.sin(t),Math.cos(p)];};
+ const blobR=w=>0.85+0.6*w[0]*w[1]*w[2]+0.15*(w[0]*w[0]-w[2]*w[2])+0.1*w[1];
+ const h=0.8,cR=0.8,cH=0.75;
+ const face=(ax,sg)=>(u,v)=>{const p=[0,0,0];const o1=(ax+1)%3,o2=(ax+2)%3;p[ax]=sg*h;p[o1]=h*(2*u-1);p[o2]=h*(2*v-1);return p;};
+ const SH={
+  sphere:{patches:[[sph,140,280]],rho:()=>1},
+  cube:{patches:[0,1,2].flatMap(a=>[[face(a,1),80,80],[face(a,-1),80,80]]),rho:w=>h/Math.max(Math.abs(w[0]),Math.abs(w[1]),Math.abs(w[2]))},
+  cyl:{patches:[[(u,v)=>[cR*Math.cos(TAU*u),cR*Math.sin(TAU*u),cH*(2*v-1)],240,80],[(u,v)=>[cR*v*Math.cos(TAU*u),cR*v*Math.sin(TAU*u),cH],240,60],[(u,v)=>[cR*v*Math.cos(TAU*u),cR*v*Math.sin(TAU*u),-cH],240,60]],rho:w=>Math.min(cR/(Math.hypot(w[0],w[1])||1e-12),cH/(Math.abs(w[2])||1e-12))},
+  ell:{patches:[[(u,v)=>{const p=sph(u,v);return [1.1*p[0],0.75*p[1],0.55*p[2]];},140,280]],rho:w=>1/Math.sqrt((w[0]/1.1)**2+(w[1]/0.75)**2+(w[2]/0.55)**2)},
+  blob:{patches:[[(u,v)=>{const w=sph(u,v);return mul(w,blobR(w));},160,320]],rho:blobR}};
+ const st={s:$('dls').value,f:$('dlf').value,k:1,ox:0,showN:true,showD:true,showF:false};let F=field3(st.f),flux=0,vol=0,volE=0,pats=[];
+ const out=$('dlo'),msg=$('dlm'),err=$('dle');
+ function spec(){return st.f==='custom'?[$('dlP').value,$('dlQ').value,$('dlR').value].join('|'):st.f;}
+ function setF(){try{F=field3(spec());err.textContent='';return true;}catch(e){err.textContent=e.message;return false;}}
+ const W=p=>[st.ox+st.k*p[0],st.k*p[1],st.k*p[2]];
+ function orient(){pats=SH[st.s].patches.map(([r,nu,nv])=>{const [ru,rv]=pd(r,0.5,0.5);const sgn=dot(cross(ru,rv),r(0.5,0.5))>=0?1:-1;const rr=sgn>0?r:(u,v)=>r(v,u);return {r:rr,rw:(u,v)=>W(rr(u,v)),nu:sgn>0?nu:nv,nv:sgn>0?nv:nu};});}
+ function compute(){flux=0;for(const P of pats){let s=0;for(let i=0;i<P.nu;i++)for(let j=0;j<P.nv;j++){const u=(i+.5)/P.nu,v=(j+.5)/P.nv;const p=P.rw(u,v);const [ru,rv]=pd(P.rw,u,v);const f=F(p[0],p[1],p[2]);const val=dot(f,cross(ru,rv));if(isFinite(val))s+=val;}flux+=s/(P.nu*P.nv);}
+  const k3=st.k**3;const dv=q=>{const p=W(q);if(st.f==='point'&&norm(p)<0.03)return 0;const d=div3(F,p[0],p[1],p[2]);return isFinite(d)?d:0;};
+  const nodes=(a,b,m)=>{const X=[],Wt=[];for(let i=0;i<m;i++){const lo=a+(b-a)*i/m,hi=a+(b-a)*(i+1)/m,mid=(lo+hi)/2,hw=(hi-lo)/2;for(let g=0;g<8;g++){X.push(mid+hw*GLx[g]);Wt.push(hw*GLw[g]);}}return [X,Wt];};
+  if(st.s==='cube'){const [X,Wt]=nodes(-h,h,6);vol=0;for(let i=0;i<X.length;i++)for(let j=0;j<X.length;j++)for(let l=0;l<X.length;l++)vol+=Wt[i]*Wt[j]*Wt[l]*dv([X[i],X[j],X[l]]);vol*=k3;volE=k3*8*h*h*h;return;}
+  if(st.s==='cyl'){const [Rr,Rw]=nodes(0,cR,4),[Z,Zw]=nodes(-cH,cH,4);const nt=96;vol=0;for(let t=0;t<nt;t++){const th=(t+.5)/nt*TAU,ct=Math.cos(th),s_=Math.sin(th);for(let i=0;i<Rr.length;i++)for(let j=0;j<Z.length;j++)vol+=Rw[i]*Zw[j]*Rr[i]*(TAU/nt)*dv([Rr[i]*ct,Rr[i]*s_,Z[j]]);}vol*=k3;volE=k3*Math.PI*cR*cR*2*cH;return;}
+  const rho=SH[st.s].rho;const nt=128,np=96;vol=0;volE=0;const c=[st.ox,0,0];
+  for(let i=0;i<nt;i++)for(let j=0;j<np;j++){const t=(i+.5)/nt*TAU,ph=(j+.5)/np*Math.PI;const w=[Math.sin(ph)*Math.cos(t),Math.sin(ph)*Math.sin(t),Math.cos(ph)];const R=st.k*rho(w);const wt=Math.sin(ph)*(TAU/nt)*(Math.PI/np);
+   vol+=wt*gl(r=>dv(add(mul(w,r/st.k),[0,0,0]))*r*r,0,R);volE+=wt*R*R*R/3;}}
+ function originInside(){const p=[-st.ox/st.k,0,0];const L=norm(p);if(L<1e-9)return true;return L<SH[st.s].rho(mul(p,1/L));}
+ function build(){const ex=V.axes(1.7);let ref=1e-9;for(const P of pats)for(let i=0;i<8;i++)for(let j=0;j<8;j++){const u=(i+.5)/8,v=(j+.5)/8;const p=P.rw(u,v);const [ru,rv]=pd(P.rw,u,v);const val=Math.abs(dot(F(p[0],p[1],p[2]),unit(cross(ru,rv))));if(isFinite(val))ref=Math.max(ref,val);}
+  for(const P of pats){const mu=Math.max(6,Math.min(36,Math.round(P.nu/9))),mv=Math.max(6,Math.min(36,Math.round(P.nv/9)));ex.push(...mesh(P.rw,mu,mv,0,1,(p,n)=>dcol(dot(F(p[0],p[1],p[2]),n)/ref,COL.rgb.panel2),0.62,rgba(COL.rgb.ink,0.15)));}
+  if(st.showN)for(const P of pats){const m=pats.length>1?[[0.5,0.5]]:[[0.25,0],[0.25,0.33],[0.25,0.66],[0.5,0.1],[0.5,0.35],[0.5,0.6],[0.5,0.85],[0.75,0.15],[0.75,0.5],[0.75,0.82],[0.02,0],[0.98,0]];for(const [u,v] of m){const p=P.rw(u,v);const [ru,rv]=pd(P.rw,u,v);ex.push({t:'l',a:p,b:add(p,mul(unit(cross(ru,rv)),0.35)),c:COL.nrm,w:2,head:true,hs:7,bias:-0.02});}}
+  if(st.showD){const rnd=rng(5);const rho=SH[st.s].rho;const pts=[];let dr=1e-9;for(let k=0;k<200;k++){let w=[rnd()-.5,rnd()-.5,rnd()-.5];const L=norm(w);if(L>0.5||L<0.05){k--;continue;}w=mul(w,1/L);const r=st.k*rho(w)*Math.cbrt(rnd())*0.9;const p=[st.ox+r*w[0],r*w[1],r*w[2]];const d=div3(F,p[0],p[1],p[2]);if(isFinite(d)){pts.push([p,d]);dr=Math.max(dr,Math.abs(d));}}
+   for(const [p,d] of pts)ex.push({t:'d',p,r:3.2,c:rgba(dcol(dr>1e-6?d/dr:0,COL.rgb.rule),1)});}
+  if(st.showF){let fr=1e-9;const pts=[];for(const x of [-1.4,-0.7,0,0.7,1.4])for(const y of [-1.4,-0.7,0,0.7,1.4])for(const z of [-1,0,1]){const f=F(x,y,z);const L=norm(f);if(isFinite(L)&&L>1e-9){pts.push([[x,y,z],f,L]);fr=Math.max(fr,Math.min(L,50));}}for(const [p,f,L] of pts)ex.push({t:'l',a:p,b:add(p,mul(f,0.3*Math.pow(Math.min(L,fr)/fr,0.6)/L)),c:rgba(COL.rgb.fld,0.85),w:1.3,head:true,hs:5});}
+  V.prims=ex;V.A.dirty=true;}
+ function report(){const c=div3(F,st.ox,0,0);setNums(out,[['∯_S F·n dS  (surface only)',fmt(flux,4),'big'],['∭_E ∇·F dV  (inside only)',fmt(vol,4),'big'],['difference',fmt(flux-vol,4)],['volume of E',fmt(volE,4)],['flux ÷ volume',fmt(flux/volE,4)],['∇·F at the centre',isFinite(c)?fmt(c,4):'undefined']]);
+  let m='Outward flux, computed only on the skin, equals total divergence, computed only inside.';
+  if(st.f==='-y|x|0')m='∇·F = 0: no sources. Every bit of red (leaving) is balanced by blue (entering); the net flux is 0.';
+  if(st.f==='point'){m=originInside()?'The origin is inside E, where F = r/|r|³ is undefined. ∇·F = 0 everywhere else, so the volume integral is 0 — but the flux is 4π ≈ 12.566 for every shape and size. The hypothesis fails; Gauss’s law is the repair (Example 4).':'The origin is outside E, so F is smooth on E and the theorem applies: both sides are 0. Slide the centre back over the origin.';}
+  else if(st.k<0.25)m+=' The solid is tiny now: flux ÷ volume is close to ∇·F at the centre — the coordinate-free definition of divergence.';
+  msg.textContent=m;}
+ function all(){orient();compute();build();report();}
+ V.A=addAnim(el,()=>V.render());V.A.themeChanged=build;
+ $('dls').addEventListener('change',e=>{st.s=e.target.value;all();});
+ $('dlf').addEventListener('change',e=>{st.f=e.target.value;$('dlc').hidden=st.f!=='custom';if(setF())all();});
+ for(const id of ['dlP','dlQ','dlR'])$(id).addEventListener('input',()=>{if(st.f==='custom'&&setF())all();});
+ let tm=0;const later=()=>{build();clearTimeout(tm);tm=setTimeout(()=>{compute();report();},60);};
+ $('dlk').addEventListener('input',e=>{st.k=+e.target.value;$('dlkv').textContent=st.k.toFixed(2);orient();later();});
+ $('dlx').addEventListener('input',e=>{st.ox=+e.target.value;$('dlxv').textContent=st.ox.toFixed(2).replace('-','−');orient();later();});
+ $('dlzi').addEventListener('click',()=>V.zoomBy(1.2));$('dlzo').addEventListener('click',()=>V.zoomBy(1/1.2));
+ $('dln').addEventListener('change',e=>{st.showN=e.target.checked;build();});$('dld').addEventListener('change',e=>{st.showD=e.target.checked;build();});$('dlfa').addEventListener('change',e=>{st.showF=e.target.checked;build();});
+ $('dlc').hidden=true;all();
+},'gauss');
+}
+</script>
+<script defer src="https://cdn.jsdelivr.net/npm/mathjax@3.2.2/es5/tex-svg.js"></script>
+</body></html>
